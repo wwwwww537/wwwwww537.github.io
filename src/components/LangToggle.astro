@@ -3,9 +3,10 @@ const path = Astro.url.pathname;
 const isEnglish = /^\/en(?:\/|$)/.test(path);
 const next = isEnglish ? 'zh' : 'en';
 const suffix = path.replace(/^\/(?:zh|en)(?=\/|$)/, '').replace(/-(?:zh|en)(\/?$)/, `-${next}$1`);
+const target = next === 'zh' && (!suffix || suffix === '/') ? '/' : `/${next}${suffix || '/'}`;
 ---
 
-<a class="lang-switch" href={`/${next}${suffix || '/'}`} lang={next} hreflang={next}
+<a class="lang-switch" href={target} lang={next} hreflang={next}
    aria-label={isEnglish ? '切换到中文' : 'Switch to English'} data-astro-reload>
   {isEnglish ? '中文' : 'EN'}
 </a>

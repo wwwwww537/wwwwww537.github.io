@@ -29,3 +29,4 @@
 .reading-content img { border-radius: .45rem; margin: .75rem auto; }
 .reading-content table { display: block; max-width: 100%; overflow-x: auto; }
 .reading-content :is(th, td) { padding: .4rem .7rem; border: 1px solid var(--border-color); }
+.reading-tags a:hover { text-decoration: underline; text-underline-offset: .2em; }

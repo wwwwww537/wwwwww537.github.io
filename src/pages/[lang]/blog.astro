@@ -9,9 +9,10 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang === 'en' ? 'en' : 'zh';
 const isZh = lang === 'zh';
-const posts = await getCollection('blog', ({ data }) => data.lang === lang && !data.archived);
+const posts = await getCollection('blog', ({ data }) => data.lang === lang);
 const sorted = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate);
 const categories = [...new Set(sorted.map(({ data }) => data.category))];
+const tags = [...new Set(sorted.flatMap(({ data }) => data.tech))].sort((a, b) => a.localeCompare(b, lang));
 const title = isZh ? '工程笔记' : 'Engineering notes';
 ---
 
@@ -33,19 +34,29 @@ const title = isZh ? '工程笔记' : 'Engineering notes';
           {categories.map(category => <option value={category}>{category}</option>)}
         </select>
       </label>
+      <label>
+        <span id="note-tag-label">{isZh ? '技术标签' : 'Technology tag'}</span>
+        <select aria-labelledby="note-tag-label" data-note-tag>
+          <option value="">{isZh ? '全部标签' : 'All tags'}</option>
+          {tags.map(tag => <option value={tag}>{tag}</option>)}
+        </select>
+      </label>
     </div>
     <p class="note-count" role="status" data-note-count data-empty={isZh ? '没有符合条件的笔记。' : 'No matching notes.'}
       data-unit={isZh ? '篇笔记' : 'notes'} data-one={isZh ? '篇笔记' : 'note'}>{sorted.length} {isZh ? '篇笔记' : 'notes'}</p>
 
     <div class="notes-list">
       {sorted.map(({ id, data }) => (
-        <article class="note-row" data-note data-category={data.category} data-keywords={data.tech.join(' ')}>
+        <article class="note-row" data-note data-category={data.category}>
           <div class="note-meta">
             <time datetime={data.pubDate.toISOString()}>{data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time>
             <span>{data.category}</span>
           </div>
-          <h2><a href={`/${lang}/blog/${id}`}>{data.title} <span aria-hidden="true">↗</span></a></h2>
+          <h2><a href={`/${lang}/blog/${id}/`}>{data.title} <span aria-hidden="true">↗</span></a></h2>
           <p>{data.desc}</p>
+          <ul class="note-tags" aria-label={isZh ? '技术标签' : 'Technology tags'}>
+            {data.tech.map(tag => <li><a href={`?${new URLSearchParams({ tag })}`} data-note-tag-link={tag} data-astro-reload>{tag}</a></li>)}
+          </ul>
         </article>
       ))}
     </div>
@@ -57,19 +68,24 @@ const title = isZh ? '工程笔记' : 'Engineering notes';
     const tools = document.querySelector<HTMLElement>('[data-note-tools]');
     const query = tools?.querySelector<HTMLInputElement>('[data-note-query]');
     const category = tools?.querySelector<HTMLSelectElement>('[data-note-category]');
+    const tag = tools?.querySelector<HTMLSelectElement>('[data-note-tag]');
     const count = document.querySelector<HTMLElement>('[data-note-count]');
-    if (!tools || !query || !category || !count) return;
+    if (!tools || !query || !category || !tag || !count) return;
+    const selectedTag = new URL(location.href).searchParams.get('tag');
+    if (selectedTag && [...tag.options].some(option => option.value === selectedTag)) tag.value = selectedTag;
     const notes = Array.from(document.querySelectorAll<HTMLElement>('[data-note]'), card => ({
       card,
-      text: `${card.textContent} ${card.dataset.keywords}`.toLocaleLowerCase(),
+      text: (card.textContent ?? '').toLocaleLowerCase(),
+      tags: [...card.querySelectorAll<HTMLElement>('[data-note-tag-link]')].map(link => link.dataset.noteTagLink),
     }));
 
     function filter() {
-      if (!query || !category || !count) return;
+      if (!query || !category || !tag || !count) return;
       const terms = query.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
       let visible = 0;
-      for (const { card, text } of notes) {
+      for (const { card, text, tags } of notes) {
         card.hidden = Boolean(category.value && card.dataset.category !== category.value) ||
+          Boolean(tag.value && !tags.includes(tag.value)) ||
           !terms.every(term => text.includes(term));
         if (!card.hidden) visible++;
       }
@@ -77,6 +93,13 @@ const title = isZh ? '工程笔记' : 'Engineering notes';
     }
     query.addEventListener('input', filter);
     category.addEventListener('change', filter);
+    tag.addEventListener('change', () => {
+      const url = new URL(location.href);
+      if (tag.value) url.searchParams.set('tag', tag.value);
+      else url.searchParams.delete('tag');
+      history.replaceState(history.state, '', url);
+      filter();
+    });
     tools.hidden = false;
     filter();
   });

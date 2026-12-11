@@ -13,18 +13,19 @@ interface Props {
   title: string;
   lang: 'zh' | 'en';
   description?: string;
-  hideFromIndex?: boolean;
   showMascot?: boolean;
 }
 
-const { title, lang, hideFromIndex = false, showMascot = false, description = lang === 'zh'
+const { title, lang, showMascot = false, description = lang === 'zh'
   ? '吴涛的个人主页，收录前端开发项目、工程笔记与近期更新。'
   : 'Tao Wu’s portfolio of front-end projects, engineering notes, and updates.' } = Astro.props;
 const t = useTranslations(lang);
 const isZh = lang === 'zh';
 const path = Astro.url.pathname.replace(/\/$/, '');
-const pageTitle = path === `/${lang}` ? profile.name[lang] + ' · ' + title : title + ' · ' + profile.name[lang];
-const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const isHome = path === '' || path === `/${lang}`;
+const isChineseHomeAlias = path === '/zh';
+const pageTitle = isHome ? profile.name[lang] + ' · ' + title : title + ' · ' + profile.name[lang];
+const canonical = Astro.site && new URL(isChineseHomeAlias ? '/' : Astro.url.pathname, Astro.site);
 const primary = ['', '/projects', '/blog', '/updates'] as const;
 const secondary = ['/awards', '/boardgames', '/bookmarks'] as const;
 const labels = {
@@ -36,9 +37,9 @@ const labels = {
   '/updates': 'nav.updates',
   '/bookmarks': 'nav.bookmarks',
 } as const;
-const href = (section: keyof typeof labels) => `/${lang}${section || '/'}`;
+const href = (section: keyof typeof labels) => section === '' && isZh ? '/' : `/${lang}${section}/`;
 const isCurrent = (section: keyof typeof labels) =>
-  path === `/${lang}${section}` || (section !== '' && path.startsWith(href(section) + '/'));
+  section === '' ? isHome : path === href(section).slice(0, -1) || path.startsWith(href(section));
 ---
 
 <!doctype html>
@@ -46,7 +47,6 @@ const isCurrent = (section: keyof typeof labels) =>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
-    {hideFromIndex && <meta name="robots" content="noindex" />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/webp" href="/avatar.webp" />
     {canonical && <link rel="canonical" href={canonical.href} />}
@@ -100,7 +100,7 @@ const isCurrent = (section: keyof typeof labels) =>
       </nav>
     </header>
 
-    <main id="main-content" class="site-main" data-pagefind-body={hideFromIndex ? undefined : ''}>
+    <main id="main-content" class="site-main" data-pagefind-body={isChineseHomeAlias ? undefined : ''}>
       <slot />
     </main>
 

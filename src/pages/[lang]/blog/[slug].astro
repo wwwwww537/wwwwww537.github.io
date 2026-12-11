@@ -20,21 +20,20 @@ const date = pubDate.toISOString();
 const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 
-<Layout title={title} lang={lang} description={desc} hideFromIndex={post.data.archived}>
-  <article class="reading-page" data-reading-page data-pagefind-ignore={post.data.archived ? 'all' : undefined}
+<Layout title={title} lang={lang} description={desc}>
+  <article class="reading-page" data-reading-page
     data-copy={isZh ? '复制代码' : 'Copy code'} data-copied={isZh ? '已复制' : 'Copied'}
     data-copy-error={isZh ? '复制失败' : 'Couldn’t copy'}>
-    <a class="reading-back" href={`/${lang}/blog`}>← {isZh ? '全部笔记' : 'All notes'}</a>
+    <a class="reading-back" href={`/${lang}/blog/`}>← {isZh ? '全部笔记' : 'All notes'}</a>
     <header class="reading-header">
       <div class="reading-meta">
         <time datetime={date}>{date.slice(0, 10).replaceAll('-', '.')}</time>
         <span>{category}</span>
-        {post.data.archived && <span>{isZh ? '归档' : 'Archived'}</span>}
       </div>
       <h1 data-pagefind-meta="title">{title}</h1>
       <p>{desc}</p>
       <ul class="reading-tags" aria-label={isZh ? '技术标签' : 'Technology tags'}>
-        {tech.map(tag => <li>{tag}</li>)}
+        {tech.map(tag => <li><a href={`/${lang}/blog/?${new URLSearchParams({ tag })}`}>{tag}</a></li>)}
       </ul>
     </header>
     {outline.length > 1 && (

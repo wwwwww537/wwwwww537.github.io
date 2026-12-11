@@ -25,3 +25,22 @@
 @media (max-width: 480px) {
   .notes-tools { grid-template-columns: 1fr; }
 }
+.note-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
+.note-tags a {
+  display: inline-block;
+  padding: .18rem .46rem;
+  border: 1px solid transparent;
+  border-radius: .3rem;
+  background: var(--accent-soft);
+  color: var(--accent-color);
+  font: .73rem var(--font-mono);
+}
+.note-tags a:hover { border-color: var(--accent-color); }
+
+@media (min-width: 641px) {
+  .notes-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 10rem) minmax(0, 10rem); }
+}
+@media (min-width: 481px) and (max-width: 640px) {
+  .notes-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .notes-tools label:first-child { grid-column: 1 / -1; }
+}
