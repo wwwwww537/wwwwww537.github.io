@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: zh
-title: 'Layui Layer 弹窗：先确定由哪一层页面负责'
+title: "Layui Layer 弹窗的层级与抖动排查"
 desc: '归纳 OneNote 中弹窗抖动和父页面弹窗的两个条目，梳理 iframe、滚动与焦点恢复。'
 category: '业务界面'
 tech: ['Layui', 'Layer', 'iframe', 'CSS', '可访问性']
-pubDate: 2026-12-11
+archiveDate: 2022-10-19
 ---
+
+先确定由哪一个文档打开弹窗，再检查滚动锁定和异步内容引起的布局变化。跨 iframe 的遮罩范围和文档归属直接相关。
 
 OneNote 的 Layui 分区记了「layer 弹出框抖动」和「layer 出现在父级窗口」。两个标题分别指向布局和窗口归属。下面用一个常见结构做排查：外壳页面含导航和页签，业务表格运行在页签内的 iframe。
 

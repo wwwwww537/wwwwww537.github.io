@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: en
-title: 'Layui tables: validate row shape at the API boundary'
+title: "Fix Layui table response shape with parseData"
 desc: 'An API-mapping example prompted by OneNote entries about reading table data and a LAY_TABLE_INDEX error.'
 category: 'Application UI'
 tech: ['Layui', 'JavaScript', 'Data Tables', 'API Integration']
-pubDate: 2026-12-11
+archiveDate: 2022-09-12
 ---
+
+Normalize the response in parseData and validate each item in data. Check pagination totals and row arrays separately before they reach the table.
 
 My OneNote includes an entry on reading table data and the error `Cannot create property 'LAY_TABLE_INDEX' on number '200'`. That error identifies the value being processed as the number `200`. It does not establish whether the number came from a status, a count, or an array of primitive values. Inspect both the API response and the array actually passed to the table.
 

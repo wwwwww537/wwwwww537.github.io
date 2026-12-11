@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: zh
-title: 'Layui 表格取数：先检查行数据的结构'
+title: "用 parseData 修正 Layui 表格的响应结构"
 desc: '结合 OneNote 中的表格取数和 LAY_TABLE_INDEX 报错条目，整理响应适配以及分页总数的验证方法。'
 category: '业务界面'
 tech: ['Layui', 'JavaScript', 'Data Tables', '接口联调']
-pubDate: 2026-12-11
+archiveDate: 2022-09-12
 ---
+
+在 parseData 统一转换接口响应并检查 data 里的每一项。分页总数与行数组分别校验，错误值就不会传进表格的内部行处理。
 
 OneNote 里有「获取表格数据」和一条报错 `Cannot create property 'LAY_TABLE_INDEX' on number '200'`。错误本身能说明组件处理的值是数字 `200`，但不足以确定这个数字是业务状态码、总数，还是接口确实返回了一组数字。排查时先对照真实响应和表格实例实际接收到的数组。
 

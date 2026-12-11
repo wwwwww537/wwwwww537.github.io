@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: zh
-title: 'Framework7 页面事件：初始化一次，离开时清理'
+title: "Framework7 页面事件的绑定与清理"
 desc: '整理 Framework7 的事件注册和页面刷新笔记，用页面生命周期管理移动端界面里的事件监听。'
 category: '移动端 Web'
 tech: ['Framework7', 'JavaScript']
-pubDate: 2026-12-11
+archiveDate: 2021-04-01
 ---
+
+在 pageInit 注册页面自己的监听，在 pageBeforeRemove 清理。页面返回和重建时，一次点击才能稳定触发一次操作。
 
 在旧的 OneNote 里，我分别记了 Framework7 的 `on`、`once`、`off`、`emit` 和刷新当前页面的调用。把这两页放在一起看，更实用的问题是，页面被重新创建以后，之前注册的事件应该由谁清理？
 

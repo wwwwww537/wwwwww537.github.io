@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const { lang, title, desc, retrospective, category, tech } = post.data;
+const { lang, title, desc, archiveDate, category, tech } = post.data;
 const isZh = lang === 'zh';
 const date = getNoteDate(post.data);
 const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
@@ -29,7 +29,7 @@ const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
     <header class="reading-header">
       <div class="reading-meta">
         <time datetime={date.datetime}>{date.label}</time>
-        {retrospective && <span>{isZh ? '项目回顾' : 'Project retrospective'}</span>}
+        {archiveDate && <span>{isZh ? '归档日期' : 'Archive date'}</span>}
         <span>{category}</span>
       </div>
       <h1 data-pagefind-meta="title">{title}</h1>

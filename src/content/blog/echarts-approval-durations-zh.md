@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: zh
-title: "审批耗时看板：在画图前确定计算口径"
+title: "ECharts 审批耗时看板的统计口径"
 desc: "从质量文件项目的 ECharts 看板出发，整理平均耗时、样本量和未完成记录的处理。"
 category: "数据可视化"
 tech: ["ECharts", "数据可视化", "指标口径"]
-pubDate: 2026-12-11
+archiveDate: 2023-10-16
 ---
+
+审批耗时看板应同时给出单位、样本数和统计区间。下文用完成时间归组，并让仍在等待的任务单独计数。
 
 质量文件项目的公开说明写到用 ECharts 观察各个审批节点的平均停留时长。图表容易配置，比较难的是让读图的人清楚每根柱子算了什么。
 
@@ -24,5 +25,17 @@ pubDate: 2026-12-11
 ## 让提示框带上样本量
 
 纵轴标明小时，提示框同时显示平均耗时与样本数。样本较少时可以保留实际数字，并在读图时说明。若少数长尾单据拉高了均值，可以加中位数或分位数，但要说明统计周期、时区和取舍。
+## 用分位数看复杂单据
 
-参考：[Apache ECharts 数据集](https://echarts.apache.org/handbook/en/concepts/dataset/)
+平均耗时容易被少数长尾单据拉高。图表可增加 P90，表示大约九成已完成的停留时长在这个值或以下。SQL Server 的 PERCENTILE_CONT 会在两个样本位置之间插值，因此 P90 可能不是某一条的实际时长。
+
+```sql
+SELECT DISTINCT StepName,
+    PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY DurationMinutes)
+        OVER (PARTITION BY StepName) AS P90Minutes
+FROM #CompletedVisits;
+```
+
+先按选定统计期把已完成记录放进 CompletedVisits，再算分位数，避免把历史数据混入本期指标。ECharts 用节点名作为维度，均值、P90 作两组系列。小样本的分位数敏感，可以照常展示样本量并解释场景。
+
+[Apache ECharts 数据集](https://echarts.apache.org/handbook/en/concepts/dataset/) · [SQL Server PERCENTILE_CONT](https://learn.microsoft.com/en-us/sql/t-sql/functions/percentile-cont-transact-sql)

@@ -3,13 +3,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 type NoteData = CollectionEntry<'blog'>['data'];
 
 export function getNoteDate(data: NoteData) {
-  if (data.retrospective !== undefined) {
-    const datetime = data.retrospective;
-    const period = datetime.replaceAll('-', '.');
-    return { datetime, label: data.lang === 'zh' ? `约 ${period}` : `c. ${period}` };
-  }
-
-  const datetime = data.pubDate.toISOString().slice(0, 10);
+  const datetime = (data.archiveDate ?? data.pubDate).toISOString().slice(0, 10);
   return { datetime, label: datetime.replaceAll('-', '.') };
 }
 

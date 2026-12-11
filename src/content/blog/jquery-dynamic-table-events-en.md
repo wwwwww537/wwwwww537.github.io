@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: en
-title: 'jQuery dynamic tables: keep row actions working after renders'
+title: "Fix post-render table buttons with jQuery event delegation"
 desc: 'A delegated-event example prompted by OneNote entries on table row clicks and repeated event binding.'
 category: 'Front-end Fundamentals'
 tech: ['jQuery', 'JavaScript', 'DOM', 'Event Delegation', 'Data Tables']
-pubDate: 2026-12-11
+archiveDate: 2021-08-05
 ---
+
+Delegate events from a container that survives the redraw. Use a namespace for setup and teardown so newly rendered buttons work without individual bindings.
 
 My OneNote table entries include clicking a row to select it. A quick note also mentions repeated binding. This standalone example combines those concerns in a table that replaces its rows when the user filters or changes pages. A newly rendered action button should respond once per click.
 

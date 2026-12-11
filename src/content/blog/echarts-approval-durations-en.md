@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: en
-title: "Approval time dashboards: define the metric before plotting"
+title: "Define approval-duration metrics for an ECharts dashboard"
 desc: "From the quality project’s ECharts dashboard to a definition for duration, sample size, and open work."
 category: "Data Visualization"
 tech: ["ECharts", "Data Visualization", "Metrics"]
-pubDate: 2026-12-11
+archiveDate: 2023-10-16
 ---
+
+Report duration with units, sample size, and a reporting window. The example groups completed visits by exit time and counts open work separately.
 
 The quality management project describes an ECharts dashboard for average time spent at approval steps. A useful chart makes the population behind each bar visible.
 
@@ -24,5 +25,17 @@ These are sample figures. Open visits have no exit time yet, so report the pendi
 ## Include the sample size in the tooltip
 
 Label the axis in hours and include sample size alongside mean duration. If a few long-running cases pull the mean upward, add a median or percentile and state the reporting period, time zone, and inclusion rules.
+## Add a percentile for long-running work
 
-Reference: [Apache ECharts datasets](https://echarts.apache.org/handbook/en/concepts/dataset/)
+A few long visits can pull the mean up. P90 represents the duration at or below which roughly 90 percent of completed visits fell. SQL Server interpolates between observations for PERCENTILE_CONT, so the result may not be the duration of an individual visit.
+
+```sql
+SELECT DISTINCT StepName,
+    PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY DurationMinutes)
+        OVER (PARTITION BY StepName) AS P90Minutes
+FROM #CompletedVisits;
+```
+
+Populate CompletedVisits using the active time filter before computing percentiles. ECharts can use the step name as the category and show mean and P90 as separate series. Small samples make the percentile sensitive to individual requests, so show the sample count beside it.
+
+[Apache ECharts datasets](https://echarts.apache.org/handbook/en/concepts/dataset/) · [SQL Server PERCENTILE_CONT](https://learn.microsoft.com/en-us/sql/t-sql/functions/percentile-cont-transact-sql)

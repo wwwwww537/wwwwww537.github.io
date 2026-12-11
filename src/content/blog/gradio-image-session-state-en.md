@@ -1,11 +1,13 @@
 ---
 lang: en
-title: "What happens when an old image result arrives after a switch?"
+title: "Discard stale Gradio results with a session revision"
 desc: "An EMIAS and Gradio retrospective on session boundaries, late results, and repeatable interface tests."
 category: "Research Tools"
 tech: ["Python", "Gradio", "State Management", "Interaction Design"]
-retrospective: "2026-01"
+archiveDate: 2026-01-18
 ---
+
+Increment a session revision when the image, model, or annotations change. Check it on response so an older request cannot update the current image.
 
 The public [EMIAS demo](/en/projects/emias-en/) supports image uploads, model selection, and annotations such as scribbles, clicks, and boxes. Those actions run at different speeds. An image switch or an annotation can appear immediately, while a prediction returns later. If a request is still queued when someone uploads a new image, the old result can arrive while the new image is visible.
 

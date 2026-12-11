@@ -1,11 +1,13 @@
 ---
 lang: en
-title: "How should in-flight expenses continue after approval rules change?"
+title: "Pin approval rule versions for in-flight expenses"
 desc: "A reimbursement retrospective on versioned routing, audit history, and tests for resubmission and competing approvals."
 category: "System Design"
 tech: [".NET", "SAPUI5", "Workflows", "State Modeling"]
-retrospective: "2024"
+archiveDate: 2024-08-21
 ---
+
+Pin the workflow definition when a request is submitted and record the evaluated branch in its history. A later rule change can then take effect without making old decisions ambiguous.
 
 The [reimbursement project](/en/projects/reimbursement-en/) supports different approval routes for travel and office expenses, with branches based on fields such as amount, cost center, and requester role. An interesting case comes after a rule update. Old requests are still moving, finance needs to explain an earlier decision, and the administrator is already looking at a newer configuration.
 

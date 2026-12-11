@@ -1,11 +1,13 @@
 ---
 lang: en
-title: "After a warehouse scan, when is the work actually complete?"
+title: "Make PDA scan synchronization retry-safe"
 desc: "A case study that brings Framework7 and Layui notes into the warehouse flow, from PDA scans to retries and posting confirmation."
 category: "Project Retrospectives"
 tech: ["Framework7", "SAP", "Offline Sync", "Warehouse"]
-retrospective: "2021-04"
+archiveDate: 2021-04-22
 ---
+
+Track scanning, application acceptance, and SAP posting as distinct stages. The PDA can keep recording on a weak connection while operators see which actions still need confirmation.
 
 The [material replenishment project](/en/projects/material-pull-en/) has two interfaces. Staff use handheld PDAs for scanning, picking, and stock handling, while a PC interface shows progress and reports. Inventory and orders also synchronize with SAP. My older OneNote entries cover Framework7 page events and Layui row selection. Together, they raise a more useful question: **after a scan, which system can say the job finished?**
 

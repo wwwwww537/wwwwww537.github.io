@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: en
-title: 'Layui table selection: track records by ID'
+title: "Track Layui table selection by stable record ID"
 desc: 'A note on managing selection, pagination, sorting, and bulk actions in a Layui data table.'
 category: 'Application UI'
 tech: ['Layui', 'JavaScript', 'Data Tables']
-pubDate: 2026-12-11
+archiveDate: 2022-04-18
 ---
+
+Key selection by record ID so it survives sorting, pagination, and redraws. Recheck eligibility when building the action payload.
 
 An older note suggested finding a Layui row by its `data-index` and disabling its checkbox. That works against the rendered row at that moment. After sorting or reloading, that same position can belong to a different record.
 

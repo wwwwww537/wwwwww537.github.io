@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: en
-title: "Astro bilingual sites: serve the home page at the root"
+title: "Render an Astro bilingual homepage at the root"
 desc: "A note on reusable page content, language switching, and compatibility routes in this site."
 category: "Site Maintenance"
 tech: ["Astro", "Static Sites", "i18n"]
-pubDate: 2026-12-11
+archiveDate: 2026-02-24
 ---
+
+Render the Chinese home directly at the root and keep English at /en/. Both routes share one component, with search pointing to the canonical homepage.
 
 This site used to redirect from the root to /zh/. It now serves the Chinese home page at the root, while English remains at /en/.
 

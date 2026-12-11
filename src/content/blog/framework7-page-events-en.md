@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: en
-title: 'Framework7 page events: bind on init and clean up on removal'
+title: "Bind and clean up Framework7 page events"
 desc: 'Notes on managing listener lifetimes in Framework7 views and deciding when to refresh data.'
 category: 'Mobile Web'
 tech: ['Framework7', 'JavaScript']
-pubDate: 2026-12-11
+archiveDate: 2021-04-01
 ---
+
+Bind page-owned listeners on pageInit and release them on pageBeforeRemove. Re-entering a page should leave each click connected to one handler.
 
 In OneNote, I kept separate entries for Framework7’s `on`, `once`, `off`, and `emit` methods and for refreshing the current page. Together they raise a practical question. What should own a listener when the router recreates a page?
 

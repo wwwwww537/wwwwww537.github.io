@@ -1,15 +1,17 @@
 ---
 lang: en
-title: "Controlled documents: make revisions, reviews, and reports agree"
+title: "Enforce one active document revision with a filtered unique index"
 desc: "A quality-management case study combining SQL Server revision constraints with review history and approval-duration metrics."
 category: "Data & Backend"
 tech: ["SQL Server", "ECharts", "Data Modeling", "Audit"]
-retrospective: "2023"
+archiveDate: 2023-11-14
 ---
+
+Give the document and revision separate identities, then use a SQL Server filtered unique index to constrain the active revision. Review history and reports can refer to a concrete version and action.
 
 The [quality document management project](/en/projects/quality-doc-en/) covers drafts, a three-stage review, publication, retirement, and reporting. This retrospective joins two topics that are often discussed separately: revision control and dashboard metrics. Both need to answer which state a record referred to at a particular time.
 
-The timeframe is approximate, and the example schema and data explain a reusable design.
+The example schema and data explain a reusable design.
 
 ## Give a document and a revision separate identities
 

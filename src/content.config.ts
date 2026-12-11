@@ -18,11 +18,8 @@ const noteFields = z.object({
 const blogCollection = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.union([
-    noteFields.extend({ pubDate: z.date(), retrospective: z.never().optional() }),
-    noteFields.extend({
-      retrospective: z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
-      pubDate: z.never().optional(),
-    }),
+    noteFields.extend({ pubDate: z.date(), archiveDate: z.never().optional() }),
+    noteFields.extend({ archiveDate: z.date(), pubDate: z.never().optional() }),
   ]),
 });
 

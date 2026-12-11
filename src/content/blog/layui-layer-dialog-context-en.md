@@ -1,12 +1,13 @@
 ---
-draft: true
 lang: en
-title: 'Layui Layer dialogs: decide which document owns the modal'
+title: "Debug Layui Layer stacking and layout shifts"
 desc: 'OneNote topics on a shaky popup and opening it in a parent page, expanded into a checklist for iframes, scrolling, and focus.'
 category: 'Application UI'
 tech: ['Layui', 'Layer', 'iframe', 'CSS', 'Accessibility']
-pubDate: 2026-12-11
+archiveDate: 2022-10-19
 ---
+
+Identify which document owns the dialog before debugging stacking. Then inspect scroll locking and async content for layout shifts.
 
 My Layui notes include a shaky Layer popup and a popup displayed in the parent window. One concerns layout and the other concerns which document owns the dialog. Consider a shell with navigation and tabs, with a business table inside an iframe.
 
