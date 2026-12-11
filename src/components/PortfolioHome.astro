@@ -28,42 +28,47 @@ const featured = ['material-pull', 'quality-doc', 'reimbursement'].flatMap(key =
 const recent = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate || a.id.localeCompare(b.id)).slice(0, 4);
 const updates = scheduleData[lang].events.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 const description = isZh
-  ? '吴涛的个人主页，记录企业应用的前端开发、做过的项目和工程手记。'
-  : 'Tao Wu’s personal site with notes and projects from building front ends for enterprise applications.';
+  ? '吴涛的个人网站，记录开发笔记、做过的项目和近况。'
+  : 'Tao Wu’s personal site with development notes, projects, and occasional updates.';
 ---
 
 <Layout title={profile.role[lang]} lang={lang} description={description}>
   <div class="personal-home">
-    <section class="home-intro" aria-labelledby="home-title">
+    <section class="home-intro" aria-labelledby="home-title" data-home-intro>
+      <div class="home-sky" aria-hidden="true"></div>
       <div class="home-identity">
-        <p class="home-greeting">{isZh ? '你好，我是' : 'Hi, I’m'}</p>
         <h1 id="home-title">{name}</h1>
         <p class="home-role">{profile.role[lang]}</p>
       </div>
 
-      <div class="home-portrait">
-        {portrait ? (
-          <Image src={portrait} widths={[144, 224, 336]} sizes="(max-width: 580px) 76px, 126px"
-            alt={isZh ? `${name}的个人照片` : `Portrait of ${name}`} class="home-photo" format="webp" priority />
-        ) : (
-          <img src="/avatar.webp" alt="" width="96" height="96" class="home-photo" />
-        )}
+      <div class="portrait-field">
+        <div class="portrait-halo" aria-hidden="true"></div>
+        <span class="portrait-orbit" aria-hidden="true"></span>
+        <span class="portrait-orbit portrait-orbit-outer" aria-hidden="true"></span>
+        <div class="home-portrait">
+          {portrait ? (
+            <Image src={portrait} widths={[144, 240, 360]} sizes="(max-width: 620px) 74px, 120px"
+              alt={isZh ? `${name}的个人照片` : `Portrait of ${name}`} class="home-photo" format="webp" priority />
+          ) : (
+            <img src="/avatar.webp" alt="" width="96" height="96" class="home-photo" />
+          )}
+        </div>
       </div>
 
       <p class="home-description">{isZh
-        ? '我做企业应用的前端，平时和表格、流程、数据打交道。这里是我的工作手记，记下做过的项目，也记下排查问题时那些值得留给下次的细节。'
-        : 'I build front ends for enterprise applications, often working with tables, workflows, and data. This is where I keep notes on what I’ve built and the details I’d like to remember the next time I debug something similar.'}</p>
+        ? '这里放我做过的东西、写过的笔记，还有偶尔更新的近况。很多笔记都从一个小问题开始，写下来，下次就不用从头查。'
+        : 'A place for things I’ve made, technical notes, and occasional updates. Most notes start with a small problem I’d rather solve once.'}</p>
 
       <div class="home-shortcuts">
-        <a href="#selected-projects">{isZh ? '项目经历' : 'Project experience'} <span aria-hidden="true">↓</span></a>
-        <a href={profile.github}>GitHub <span aria-hidden="true">↗</span></a>
+        <a href="#latest-notes">{isZh ? '读笔记' : 'Read the notes'} <span class="home-icon" aria-hidden="true">↓</span></a>
+        <a href={profile.github}>GitHub <span class="home-icon" aria-hidden="true">↗</span></a>
       </div>
     </section>
 
     <div class="home-index">
-      <section class="home-journal" aria-labelledby="notes-title">
+      <section id="latest-notes" class="home-journal" aria-labelledby="notes-title">
         <div class="home-section-heading">
-          <h2 id="notes-title">{isZh ? '工程手记' : 'Engineering notes'}</h2>
+          <h2 id="notes-title">{isZh ? '最近写的' : 'Latest writing'}</h2>
           <a href={path('blog')}>{isZh ? '全部笔记' : 'All notes'} <span aria-hidden="true">↗</span></a>
         </div>
         <ul class="journal-list">
@@ -74,7 +79,7 @@ const description = isZh
                   <time datetime={data.pubDate.toISOString()}>{data.pubDate.toISOString().slice(0, 10)}</time>
                   <span>{data.tech[0] ?? data.category}</span>
                 </div>
-                <h3>{data.title}</h3>
+                <h3>{data.title} <span class="journal-arrow" aria-hidden="true">↗</span></h3>
                 <p>{data.desc}</p>
               </a>
             </li>
@@ -82,10 +87,10 @@ const description = isZh
         </ul>
       </section>
 
-      <div class="home-side">
+      <aside class="home-side">
         <section id="selected-projects" aria-labelledby="projects-title">
           <div class="home-section-heading">
-            <h2 id="projects-title">{isZh ? '项目经历' : 'Projects'}</h2>
+            <h2 id="projects-title">{isZh ? '做过的项目' : 'Projects'}</h2>
             <a href={path('projects')}>{isZh ? '全部项目' : 'All projects'} <span aria-hidden="true">↗</span></a>
           </div>
           <ul class="home-project-list">
@@ -106,7 +111,36 @@ const description = isZh
             ))}
           </ul>
         </section>
-      </div>
+      </aside>
     </div>
   </div>
 </Layout>
+
+<script>
+  const connected = new WeakSet<HTMLElement>();
+
+  document.addEventListener('astro:page-load', () => {
+    const intro = document.querySelector<HTMLElement>('[data-home-intro]');
+    if (!intro || connected.has(intro)) return;
+    const canMove = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    connected.add(intro);
+
+    let frame = 0;
+    intro.addEventListener('pointermove', (event) => {
+      if (!canMove.matches || event.pointerType !== 'mouse') return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = intro.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        intro.style.setProperty('--sky-x', `${x * 28}px`);
+        intro.style.setProperty('--sky-y', `${y * 20}px`);
+      });
+    });
+    intro.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(frame);
+      intro.style.removeProperty('--sky-x');
+      intro.style.removeProperty('--sky-y');
+    });
+  });
+</script>
