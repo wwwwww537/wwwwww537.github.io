@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import Layout from '../layouts/Layout.astro';
-import ProjectCard from './ProjectCard.astro';
 import { profile } from '../data/profile';
 import scheduleData from '../data/schedule.json';
 import '../styles/home.css';
@@ -26,77 +25,88 @@ const portrait = Object.values(portraitFiles)[0];
 const name = profile.name[lang];
 const featured = ['material-pull', 'quality-doc', 'reimbursement'].flatMap(key =>
   projects.filter(project => project.id === `${key}-${lang}`));
-const recent = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate).slice(0, 3);
+const recent = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate || a.id.localeCompare(b.id)).slice(0, 4);
 const updates = scheduleData[lang].events.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
-const technologies = ['JavaScript', 'Layui', 'Framework7', 'SAPUI5', 'Astro'];
 const description = isZh
-  ? '关注企业应用的前端开发，做过仓储物流、质量文件管理和审批流程相关的项目。在这里记录项目与工程实践。'
-  : 'I build front ends for enterprise applications. My projects include warehouse workflows, quality document management, and approval systems. Here I document that work and what I learn along the way.';
+  ? '吴涛的个人主页，记录企业应用的前端开发、做过的项目和工程手记。'
+  : 'Tao Wu’s personal site with notes and projects from building front ends for enterprise applications.';
 ---
 
 <Layout title={profile.role[lang]} lang={lang} description={description}>
-  <section class="portfolio-hero" aria-labelledby="home-title">
-    <div class="portfolio-intro">
-      <div class="portfolio-heading">
-        <p class="portfolio-role"><span aria-hidden="true"></span>{profile.role[lang]}</p>
+  <div class="personal-home">
+    <section class="home-intro" aria-labelledby="home-title">
+      <div class="home-identity">
+        <p class="home-greeting">{isZh ? '你好，我是' : 'Hi, I’m'}</p>
         <h1 id="home-title">{name}</h1>
+        <p class="home-role">{profile.role[lang]}</p>
       </div>
-      <p class="portfolio-description">{description}</p>
-      <div class="portfolio-actions">
-        <a class="portfolio-action primary-action" href="#selected-projects">{isZh ? '查看代表项目' : 'View selected projects'} <span aria-hidden="true">↓</span></a>
-        <a class="portfolio-action" href={profile.github}>GitHub <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
 
-    <div class="profile-visual">
-      <div class="profile-frame">
+      <div class="home-portrait">
         {portrait ? (
-          <Image src={portrait} widths={[240, 360, 600]} sizes="(max-width: 620px) 140px, (max-width: 900px) 200px, 264px"
-            alt={isZh ? `${name}的个人照片` : `Portrait of ${name}`} class="profile-photo" format="webp" priority />
+          <Image src={portrait} widths={[144, 224, 336]} sizes="(max-width: 580px) 76px, 126px"
+            alt={isZh ? `${name}的个人照片` : `Portrait of ${name}`} class="home-photo" format="webp" priority />
         ) : (
-          <div class="profile-monogram" aria-hidden="true">TW</div>
+          <img src="/avatar.webp" alt="" width="96" height="96" class="home-photo" />
         )}
       </div>
-      <div class="profile-caption"><span aria-hidden="true"></span>{profile.handle}</div>
-    </div>
-  </section>
 
-  <ul class="portfolio-tools" aria-label={isZh ? '常用技术' : 'Tools I use'}>
-    {technologies.map(technology => <li>{technology}</li>)}
-  </ul>
+      <p class="home-description">{isZh
+        ? '我做企业应用的前端，平时和表格、流程、数据打交道。这里是我的工作手记，记下做过的项目，也记下排查问题时那些值得留给下次的细节。'
+        : 'I build front ends for enterprise applications, often working with tables, workflows, and data. This is where I keep notes on what I’ve built and the details I’d like to remember the next time I debug something similar.'}</p>
 
-  <section class="home-section" id="selected-projects" aria-labelledby="projects-title">
-    <div class="section-heading">
-      <h2 id="projects-title">{isZh ? '代表项目' : 'Selected projects'}</h2>
-      <a class="section-link" href={path('projects')}>{isZh ? '全部项目' : 'All projects'} <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="portfolio-projects">
-      {featured.map(project => <ProjectCard project={project} />)}
-    </div>
-  </section>
-
-  <div class="home-lower">
-    <section class="home-section" aria-labelledby="notes-title">
-      <div class="section-heading">
-        <h2 id="notes-title">{isZh ? '工程笔记' : 'Engineering notes'}</h2>
-        <a class="section-link" href={path('blog')}>{isZh ? '全部笔记' : 'All notes'} <span aria-hidden="true">↗</span></a>
+      <div class="home-shortcuts">
+        <a href="#selected-projects">{isZh ? '项目经历' : 'Project experience'} <span aria-hidden="true">↓</span></a>
+        <a href={profile.github}>GitHub <span aria-hidden="true">↗</span></a>
       </div>
-      <ul class="home-rows">
-        {recent.map(({ id, data }) => (
-          <li><a href={path(`blog/${id}`)}><div><h3>{data.title}</h3><p>{data.category}</p></div><span aria-hidden="true">↗</span></a></li>
-        ))}
-      </ul>
     </section>
-    <section class="home-section" aria-labelledby="updates-title">
-      <div class="section-heading">
-        <h2 id="updates-title">{isZh ? '近期更新' : 'Recent updates'}</h2>
-        <a class="section-link" href={path('updates')}>{isZh ? '更新日志' : 'Changelog'} <span aria-hidden="true">↗</span></a>
+
+    <div class="home-index">
+      <section class="home-journal" aria-labelledby="notes-title">
+        <div class="home-section-heading">
+          <h2 id="notes-title">{isZh ? '工程手记' : 'Engineering notes'}</h2>
+          <a href={path('blog')}>{isZh ? '全部笔记' : 'All notes'} <span aria-hidden="true">↗</span></a>
+        </div>
+        <ul class="journal-list">
+          {recent.map(({ id, data }) => (
+            <li>
+              <a href={path(`blog/${id}`)}>
+                <div class="journal-meta">
+                  <time datetime={data.pubDate.toISOString()}>{data.pubDate.toISOString().slice(0, 10)}</time>
+                  <span>{data.tech[0] ?? data.category}</span>
+                </div>
+                <h3>{data.title}</h3>
+                <p>{data.desc}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="home-side">
+        <section id="selected-projects" aria-labelledby="projects-title">
+          <div class="home-section-heading">
+            <h2 id="projects-title">{isZh ? '项目经历' : 'Projects'}</h2>
+            <a href={path('projects')}>{isZh ? '全部项目' : 'All projects'} <span aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="home-project-list">
+            {featured.map(({ id, data }) => (
+              <li><a href={path(`projects/${id}`)}><span>{data.title}</span><small>{data.tech.slice(0, 2).join(' / ')}</small></a></li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="updates-title">
+          <div class="home-section-heading">
+            <h2 id="updates-title">{isZh ? '近况' : 'Recent updates'}</h2>
+            <a href={path('updates')}>{isZh ? '更新日志' : 'Changelog'} <span aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="home-update-list">
+            {updates.map(event => (
+              <li><a href={`${path('updates')}#${event.id}`}><time datetime={event.date}>{event.date.slice(5).replace('-', '.')}</time><span>{event.title}</span></a></li>
+            ))}
+          </ul>
+        </section>
       </div>
-      <ul class="home-rows">
-        {updates.map(event => (
-          <li><a href={`${path('updates')}#${event.id}`}><div><time datetime={event.date}>{event.date}</time><h3>{event.title}</h3></div><span aria-hidden="true">↗</span></a></li>
-        ))}
-      </ul>
-    </section>
+    </div>
   </div>
 </Layout>
