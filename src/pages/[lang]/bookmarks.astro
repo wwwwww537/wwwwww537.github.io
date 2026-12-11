@@ -18,23 +18,15 @@ const categories = bookmarksData[currentLang];
   <div class="jules-container max-w-6xl mx-auto pt-6 pb-20 px-4">
     
     <header class="mb-10">
-      <div class="terminal-loader mb-2">
-        <p>> INITIALIZING_ROUTING_TABLE...</p>
-        <p>> FETCHING_EXTERNAL_NODES...</p>
-      </div>
       <h1 class="text-4xl font-bold font-pixel uppercase">
         {t('bookmarks.title')}
       </h1>
     </header>
 
-    <div class="grep-search-box">
-      <span class="text-[var(--accent-color)]">></span>
-      <span class="opacity-70 font-bold">grep -i</span>
-      <span class="text-green-500">"</span>
-      <input type="text" id="nodeSearch" placeholder={t('bookmarks.search')+'...'} autocomplete="off" />
-      <span class="text-green-500">"</span>
-      <span class="grep-cursor"></span>
-    </div>
+    <label class="grep-search-box">
+      <span>{currentLang === 'zh' ? '搜索收藏链接' : 'Find a bookmark'}</span>
+      <input type="search" id="nodeSearch" placeholder={t('bookmarks.search')} autocomplete="off" />
+    </label>
 
     <div id="bookmarks-container">
       {categories.map(category => (
@@ -65,7 +57,7 @@ const categories = bookmarksData[currentLang];
     </div>
 
     <div id="no-results" class="hidden text-center p-10 border-2 border-dashed border-[var(--border-color)] font-mono opacity-50">
-      > NO_NODES_FOUND_MATCHING_YOUR_QUERY
+      {currentLang === 'zh' ? '没有符合条件的链接。' : 'No matching links.'}
     </div>
 
   </div>

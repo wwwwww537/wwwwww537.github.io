@@ -20,7 +20,7 @@ Existing vision datasets for litter detection focus on street-level still images
 
 In contrast, dash cameras are inexpensive and widely used. Their ubiquity presents a practical opportunity for passive roadside-litter monitoring using video that is already being recorded, offering a highly scalable and low-cost solution.
 
-![Mobile Data Acquisition Platform](/images/WACVW_2026_paper_figure1.jpg)
+<img src="/images/rolid-11k-platform.webp" alt="RoLID-11K mobile data acquisition platform" width="1600" height="844" loading="lazy" decoding="async" />
 *Figure 1: Overview of the RoLID-11K dataset. A vehicle-mounted dashcam serves as a mobile data acquisition platform, capturing roadside litter under diverse real-world driving conditions.*
 
 ### Dataset Highlights & Challenges

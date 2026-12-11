@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
+import 'katex/dist/katex.min.css';
 import '../../../styles/project-detail.css';
 
 export async function getStaticPaths() {
@@ -19,7 +20,7 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 ---
 
-<Layout title={`${project.data.title} - System Profile`} lang={lang as 'zh' | 'en'}>
+<Layout title={project.data.title} description={project.data.desc} lang={lang as 'zh' | 'en'}>
   <div class="jules-container max-w-5xl mx-auto pt-4 pb-20 px-4">
     
     <div class="flex justify-between items-end mb-8">
@@ -48,9 +49,9 @@ const { Content } = await render(project);
       </div>
     </section>
 
-    <main class="jules-detail-card p-6 md:p-10 markdown-body">
+    <div class="jules-detail-card p-6 md:p-10 markdown-body">
       <Content />
-    </main>
+    </div>
 
     <div class="mt-12 text-center">
       <a href={`/${lang}/projects`} class="jules-btn inline-block px-10 py-2 text-sm">

@@ -1,5 +1,4 @@
 ---
-// src/layouts/Layout.astro
 import { ClientRouter } from 'astro:transitions';
 import { useTranslations } from '../i18n/utils';
 import ThemeToggle from '../components/ThemeToggle.astro';
@@ -10,146 +9,123 @@ import '../styles/global.css';
 import '../styles/layout.css';
 
 interface Props {
-	title: string;
-	lang: 'zh' | 'en';
+  title: string;
+  lang: 'zh' | 'en';
+  description?: string;
 }
 
-const { title, lang } = Astro.props;
+const { title, lang, description = lang === 'zh'
+  ? 'Wwwwww537 的个人博客，记录软件工程实践、手头的项目和桌游。'
+  : 'Wwwwww537’s personal blog on software engineering, side projects, and board games.' } = Astro.props;
 const t = useTranslations(lang);
-
-const getRelativePath = (path: string) => `/${lang}${path}`;
+const isZh = lang === 'zh';
+const path = Astro.url.pathname.replace(/\/$/, '');
+const pageTitle = path === `/${lang}` ? 'Wwwwww537 · ' + title : title + ' · Wwwwww537';
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const primary = ['', '/blog', '/projects', '/boardgames'] as const;
+const secondary = ['/awards', '/schedule', '/bookmarks'] as const;
+const labels = {
+  '': 'nav.home',
+  '/blog': 'nav.blog',
+  '/projects': 'nav.projects',
+  '/boardgames': 'nav.boardgames',
+  '/awards': 'nav.awards',
+  '/schedule': 'nav.schedule',
+  '/bookmarks': 'nav.bookmarks',
+} as const;
+const href = (section: keyof typeof labels) => `/${lang}${section || '/'}`;
+const isCurrent = (section: keyof typeof labels) =>
+  path === `/${lang}${section}` || (section !== '' && path.startsWith(href(section) + '/'));
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="dark">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="description" content="Astro description" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
-		
-		<ClientRouter />
-		<script is:inline>
-			const applyTheme = () => {
-				const theme = (() => {
-					if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-						return localStorage.getItem('theme');
-					}
-					return 'dark';
-				})();
-				document.documentElement.setAttribute('data-theme', theme);
-			};
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/webp" href="/avatar.webp" />
+    {canonical && <link rel="canonical" href={canonical.href} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical.href} />}
+    <title>{pageTitle}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const theme = localStorage.getItem('theme');
+          if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+      document.addEventListener('astro:before-swap', (event) => {
+        event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
+      });
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{isZh ? '跳到正文' : 'Skip to content'}</a>
+    <header class="main-header" data-pagefind-ignore>
+      <nav class="nav-container" aria-label={isZh ? '主导航' : 'Main navigation'}>
+        <a href={href('')} class="wordmark">
+          <img src="/avatar.webp" alt="" width="32" height="32" />
+          <span>Wwwwww537<span class="wordmark-dot">.</span></span>
+        </a>
+        <div class="nav-links">
+          {primary.map(section => (
+            <a href={href(section)} aria-current={isCurrent(section) ? 'page' : undefined}>{t(labels[section])}</a>
+          ))}
+          <details class="nav-more">
+            <summary class:list={[{ 'active': secondary.some(isCurrent) }]}>{isZh ? '更多' : 'More'}</summary>
+            <div class="nav-menu">
+              {secondary.map(section => (
+                <a href={href(section)} aria-current={isCurrent(section) ? 'page' : undefined}>{t(labels[section])}</a>
+              ))}
+            </div>
+          </details>
+        </div>
+        <div class="nav-controls">
+          <button class="search-trigger" type="button" data-search-trigger aria-haspopup="dialog" aria-label={isZh ? '搜索' : 'Search'}>
+            <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="5.8" /><path d="m15 15 4 4" /></svg>
+            <span>{isZh ? '搜索' : 'Search'}</span>
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
+          <LangToggle />
+          <ThemeToggle lang={lang} />
+        </div>
+      </nav>
+    </header>
 
-			applyTheme();
+    <main id="main-content" class="site-main" data-pagefind-body>
+      <slot />
+    </main>
 
-			document.addEventListener('astro:before-swap', (e) => {
-				const currentTheme = document.documentElement.getAttribute('data-theme');
-				e.newDocument.documentElement.setAttribute('data-theme', currentTheme);
-			});
-		</script>
-	</head>
-	<body>
-		<div id="global-loader" class="loader-wrapper">
-			<div class="pixel-loader-container">
-				<div class="pixel-spinner">
-					<div class="dot"></div>
-					<div class="dot"></div>
-					<div class="dot"></div>
-					<div class="dot"></div>
-				</div>
-				<div class="loading-content">
-					<div class="status-line">
-						<span class="prefix">></span> 
-						<span class="loading-text" id="loader-text">INITIALIZING_SYSTEM</span>
-						<span class="cursor">_</span>
-					</div>
-					<div class="progress-bar-container">
-						<div class="progress-bar-fill"></div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<header class="main-header">
-			<nav class="nav-container">
-				<div class="nav-links">
-					<a href={getRelativePath('/')}>{t('nav.home')}</a>
-					<a href={getRelativePath('/blog')}>{t('nav.blog')}</a>
-					<a href={getRelativePath('/projects')}>{t('nav.projects')}</a>
-					<a href={getRelativePath('/awards')}>{t('nav.awards')}</a>
-					<a href={getRelativePath('/schedule')}>{t('nav.schedule')}</a>
-					<a href={getRelativePath('/boardgames')}>{t('nav.boardgames')}</a>
-					<a href={getRelativePath('/bookmarks')}>{t('nav.bookmarks')}</a>
-				</div>
+    <footer class="site-footer" data-pagefind-ignore>
+      <div class="footer-inner">
+        <span>Wwwwww537<span class="wordmark-dot">.</span></span>
+        <div class="footer-links">
+          <Waifu lang={lang} />
+          <a href="https://github.com/wwwwww537">GitHub ↗</a>
+          <a href="#main-content">{isZh ? '回到顶部' : 'Back to top'} ↑</a>
+        </div>
+      </div>
+    </footer>
 
-				<div class="nav-controls">
-					<div class="search-box">
-						<input type="text" placeholder={t('nav.search')} disabled />
-						<kbd>⌘K</kbd>
-					</div>
-					<LangToggle />
-					<ThemeToggle />
-				</div>
-			</nav>
-		</header>
-
-		<main class="w-full pt-6 pb-20 px-4">
-			<slot />
-		</main>
-		<SearchModal />
-		<Waifu />
-	</body>
-	<script is:inline>
-		document.addEventListener('astro:before-swap', (e) => {
-			const waifu = document.getElementById('waifu');
-			if (waifu) {
-				e.newDocument.body.appendChild(waifu);
-			}
-		});
-	</script>
-	<script is:inline>
-		if (sessionStorage.getItem('siteLoaded') === 'true') {
-			document.getElementById('global-loader').remove();
-		}
-	</script>
-	<script is:inline>
-		const initLoader = () => {
-			const loader = document.getElementById('global-loader');
-			if (!loader) return;
-
-			const messages = ["BOOTING_CORE", "SYNCING_DATA", "ESTABLISHING_LINK", "READY"];
-			let msgIndex = 0;
-			const textElem = document.getElementById('loader-text');
-			
-			const textInterval = setInterval(() => {
-			if (textElem && msgIndex < messages.length) {
-				textElem.innerText = messages[msgIndex];
-				msgIndex++;
-			}
-			}, 400);
-
-			window.addEventListener('load', () => {
-			setTimeout(() => {
-				clearInterval(textInterval);
-				loader.style.opacity = '0';
-				loader.style.transition = 'opacity 0.6s steps(6)';
-				
-				setTimeout(() => {
-				loader.remove();
-				sessionStorage.setItem('siteLoaded', 'true');
-				}, 600);
-			}, 1800);
-			});
-		};
-
-		initLoader();
-
-		document.addEventListener('astro:after-swap', () => {
-			if (sessionStorage.getItem('siteLoaded') === 'true') {
-			const loader = document.getElementById('global-loader');
-			if (loader) loader.remove();
-			}
-		});
-	</script>
+    <SearchModal lang={lang} />
+  </body>
 </html>
+
+<script>
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || event.target.closest('.nav-more')) return;
+    document.querySelector<HTMLDetailsElement>('.nav-more[open]')?.removeAttribute('open');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const menu = document.querySelector<HTMLDetailsElement>('.nav-more[open]');
+    if (event.key === 'Escape' && menu) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+</script>

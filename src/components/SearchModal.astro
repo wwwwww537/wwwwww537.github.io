@@ -1,131 +1,132 @@
 ---
-// src/components/SearchModal.astro
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
 ---
 
-<dialog id="search-dialog" class="cyber-dialog" transition:persist="jules-search-modal">
-  <div class="dialog-content">
-    <div id="search-root"></div>
-  </div>
+<dialog id="search-dialog" aria-labelledby="search-title" transition:persist="site-search" data-pagefind-ignore
+  data-loading={isZh ? '正在加载搜索…' : 'Loading search…'}
+  data-error={isZh ? '搜索暂时无法加载，请关闭后重试。' : 'Search couldn’t load. Close this dialog and try again.'}>
+  <header>
+    <h2 id="search-title">{isZh ? '搜索本站' : 'Search this site'}</h2>
+    <form method="dialog">
+      <button type="submit" aria-label={isZh ? '关闭搜索' : 'Close search'} autofocus>×</button>
+    </form>
+  </header>
+  <p id="search-status" role="status" hidden></p>
+  <div id="search-root"></div>
 </dialog>
 
-<style is:global>
-  /* 你的样式保持不变 */
-  .cyber-dialog {
-    padding: 0;
-    border: 1px solid var(--accent-color);
-    border-radius: 12px;
-    background: var(--surface-color);
-    backdrop-filter: blur(16px);
-    width: 90%;
-    max-width: 600px;
-    top: 10%;
+<style>
+  dialog {
+    position: fixed;
+    inset: min(12vh, 5rem) 0 auto;
+    width: min(calc(100% - 2rem), 640px);
+    max-height: 80vh;
     margin: 0 auto;
-    box-shadow: 0 0 40px var(--accent-glow);
+    padding: 1.2rem;
+    overflow: auto;
+    border: 1px solid var(--border-color);
+    border-radius: .85rem;
+    background: var(--surface-color);
     color: var(--text-primary);
-  }
-  
-  .cyber-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-  }
-
-  .dialog-content { padding: 2rem; position: relative; }
-  
-  :root {
-    --pagefind-ui-scale: 1;
+    box-shadow: 0 16px 70px #0004;
     --pagefind-ui-primary: var(--accent-color);
     --pagefind-ui-text: var(--text-primary);
-    --pagefind-ui-background: var(--bg-color);
+    --pagefind-ui-background: var(--surface-color);
     --pagefind-ui-border: var(--border-color);
-    --pagefind-ui-tag: rgba(0, 240, 255, 0.1);
-    --pagefind-ui-border-width: 1px;
     --pagefind-ui-border-radius: 8px;
-    --pagefind-ui-font: inherit;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-font: var(--font-pixel);
   }
-  
-  .pagefind-ui__search-input { 
-    outline: none; 
-    background: var(--surface-color) !important; 
-    color: var(--text-primary) !important;
-  }
-
-  .pagefind-ui__search-clear {
-    background-color: transparent !important;
-    color: var(--text-secondary) !important;
-    border-radius: 4px;
-    padding: 2px 8px;
-    font-size: 0.8rem;
-    transition: all 0.3s ease;
-  }
-  .pagefind-ui__search-clear:hover {
-    color: var(--accent-color) !important;
-    background-color: var(--accent-glow) !important;
-  }
+  dialog::backdrop { background: #10172899; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
+  h2 { font-size: 1.15rem; font-weight: 750; }
+  button { width: 36px; height: 36px; font-size: 1.4rem; cursor: pointer; border: 1px solid var(--border-color); border-radius: .4rem; }
+  #search-status { color: var(--text-secondary); margin-block: .7rem; }
 </style>
 
-<script is:inline>
-  // 核心修复 2：将状态提升为 window 级别的全局锁，保证整个网站生命周期内只加载一次
-  if (typeof window.julesSearchLoaded === 'undefined') {
-    window.julesSearchLoaded = false;
-    window.julesSearchBound = false;
+<script>
+  type SearchUI = new (options: {
+    element: string;
+    showSubResults: boolean;
+    showImages: boolean;
+  }) => unknown;
+
+  let searchReady: Promise<void> | undefined;
+
+  function loadStyles(href: string) {
+    return new Promise<HTMLLinkElement>((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.onload = () => resolve(link);
+      link.onerror = () => { link.remove(); reject(); };
+      document.head.append(link);
+    });
   }
 
-  document.addEventListener('astro:page-load', () => {
-    // 因为使用了 persist，dialog 始终是同一个
-    const dialog = document.getElementById('search-dialog');
-    // 但导航栏按钮在每次切换页面后是新渲染的，所以每次都需要重新获取并绑定
-    const searchTriggers = document.querySelectorAll('.search-box'); 
-    
-    const openSearch = () => {
-      dialog.showModal();
-      
-      // 全局单例锁：没加载过才去请求 JS
-      if (!window.julesSearchLoaded) {
-        window.julesSearchLoaded = true;
-        
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = '/pagefind/pagefind-ui.css';
-        document.head.appendChild(link);
-        
-        const script = document.createElement('script');
-        script.src = '/pagefind/pagefind-ui.js';
-        script.onload = () => {
-          new PagefindUI({ element: "#search-root", showSubResults: true, resetStyles: false });
-          document.querySelector('.pagefind-ui__search-input')?.focus();
-        };
-        document.body.appendChild(script);
-      } else {
-        // 如果已经加载过了，直接让输入框获取焦点
-        setTimeout(() => document.querySelector('.pagefind-ui__search-input')?.focus(), 100);
-      }
-    };
+  function loadSearchUI() {
+    return new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.onload = () => resolve();
+      script.onerror = () => { script.remove(); reject(); };
+      document.head.append(script);
+    });
+  }
 
-    const closeSearch = () => dialog.close();
+  async function openSearch(dialog: HTMLDialogElement) {
+    if (dialog.open) return;
+    dialog.showModal();
+    const status = dialog.querySelector<HTMLElement>('#search-status');
+    if (!status) return;
 
-    // 每次进入新页面，给新的导航栏按钮绑定打开事件
-    searchTriggers.forEach(trigger => trigger.addEventListener('click', openSearch));
-
-    // 核心修复 3：全局快捷键和弹窗关闭事件，只在初次访问时绑定一次，防止无限叠加
-    if (!window.julesSearchBound) {
-      window.addEventListener('keydown', (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-          e.preventDefault();
-          // 必须实时获取 dialog 状态
-          const d = document.getElementById('search-dialog');
-          if (d) d.open ? closeSearch() : openSearch();
+    if (!searchReady) {
+      status.textContent = dialog.dataset.loading ?? '';
+      status.hidden = false;
+      searchReady = (async () => {
+        const link = await loadStyles('/pagefind/pagefind-ui.css');
+        try {
+          await loadSearchUI();
+          const PagefindUI = (window as Window & { PagefindUI?: SearchUI }).PagefindUI;
+          if (!PagefindUI) throw new Error('Pagefind UI unavailable');
+          new PagefindUI({ element: '#search-root', showSubResults: true, showImages: false });
+          document.addEventListener('astro:before-swap', (event) => {
+            event.newDocument.head.append(link);
+          });
+        } catch (error) {
+          link.remove();
+          throw error;
         }
-      });
-
-      // 点击遮罩外围关闭
-      document.addEventListener('click', (e) => {
-        const d = document.getElementById('search-dialog');
-        if (d && d.open && e.target === d) {
-          closeSearch();
-        }
-      });
-
-      window.julesSearchBound = true;
+      })();
     }
+    try {
+      await searchReady;
+      status.hidden = true;
+      if (dialog.open) dialog.querySelector<HTMLInputElement>('.pagefind-ui__search-input')?.focus();
+    } catch {
+      searchReady = undefined;
+      status.hidden = false;
+      status.textContent = dialog.dataset.error ?? '';
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const dialog = document.querySelector<HTMLDialogElement>('#search-dialog');
+    if (!dialog || !(event.target instanceof Element)) return;
+    if (event.target.closest('[data-search-trigger]')) {
+      void openSearch(dialog);
+    } else if (event.target === dialog || (dialog.contains(event.target) && event.target.closest('a[href]'))) {
+      dialog.close();
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+    const dialog = document.querySelector<HTMLDialogElement>('#search-dialog');
+    if (!dialog) return;
+    event.preventDefault();
+    if (dialog.open) dialog.close();
+    else void openSearch(dialog);
   });
 </script>

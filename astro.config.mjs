@@ -10,7 +10,7 @@ import rehypeKatex from 'rehype-katex';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://wwwwwww537.github.io',
+  site: 'https://wwwwww537.github.io',
 
   vite: {
     plugins: [tailwindcss()]

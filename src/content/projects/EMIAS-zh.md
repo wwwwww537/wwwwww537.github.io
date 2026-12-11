@@ -14,7 +14,7 @@ tech: ['Python', 'Gradio 5.20.0', 'PyTorch', 'SAM', 'UNet']
 ## 🎥 演示视频
 
 <!-- 请将 src 中的路径替换为您实际的视频路径或 URL，poster 可以替换为视频封面图 -->
-<video controls width="100%" poster="/images/EMIAS-封面.jpg">
+<video controls preload="none" width="100%" poster="/images/EMIAS-封面.jpg">
   <source src="/files/EMIAS.mp4" type="video/mp4" />
   您的浏览器不支持 HTML5 视频播放，请升级浏览器。
 </video>

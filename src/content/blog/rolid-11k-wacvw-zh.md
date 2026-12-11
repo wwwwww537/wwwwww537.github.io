@@ -20,7 +20,7 @@ pubDate: 2026-03-14
 
 相比之下，行车记录仪成本低廉且普及率极高。如果能利用这些已经在不断记录的视频数据，实现被动的路边垃圾监测，将是一种极具潜力的低成本、可扩展方案。
 
-![Mobile Data Acquisition Platform](/images/WACVW_2026_paper_figure1.jpg)
+<img src="/images/rolid-11k-platform.webp" alt="RoLID-11K 的移动数据采集平台" width="1600" height="844" loading="lazy" decoding="async" />
 *图 1：RoLID-11K 数据集概览。车辆配备行车记录仪作为移动数据采集平台，在多样的真实路况下捕捉路边垃圾。*
 
 ### 数据集亮点与挑战

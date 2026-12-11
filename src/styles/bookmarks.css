@@ -1,39 +1,22 @@
 /* src/styles/pages/bookmarks.css */
 
-/* 命令行搜索框 */
 .grep-search-box {
-  background: var(--surface-color);
-  border: 4px solid var(--text-primary);
-  box-shadow: 8px 8px 0 0 var(--jules-shadow-color);
-  padding: 1rem 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 3rem;
-  font-family: var(--font-mono);
+  display: grid;
+  gap: .35rem;
+  width: min(100%, 450px);
+  margin-bottom: 2.5rem;
+  font-size: .85rem;
+  color: var(--text-secondary);
 }
 
 .grep-search-box input {
-  background: transparent;
-  border: none;
-  outline: none;
+  min-width: 0;
+  padding: .6rem .75rem;
+  border: 1px solid var(--border-color);
+  border-radius: .45rem;
+  background: var(--surface-color);
   color: var(--text-primary);
-  font-family: var(--font-mono);
-  font-size: 1.2rem;
-  flex-grow: 1;
-  font-weight: bold;
 }
-.grep-search-box input::placeholder { color: var(--text-secondary); opacity: 0.5; }
-
-/* 闪烁光标模拟 */
-.grep-cursor {
-  display: inline-block;
-  width: 10px;
-  height: 1.2rem;
-  background-color: var(--accent-color);
-  animation: blink 1s step-end infinite;
-}
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
 /* 分类标题区 */
 .bookmark-category-header {
@@ -48,7 +31,7 @@
 /* 链接卡片网格 */
 .bookmark-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1.5rem;
   margin-bottom: 4rem;
 }

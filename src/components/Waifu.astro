@@ -1,12 +1,72 @@
 ---
-// src/components/Waifu.astro
+const { lang } = Astro.props;
 ---
 
-<link rel="stylesheet" href="/live2d/waifu.css" />
-<link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
-    integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFas9aVVUsq"
-    crossorigin="anonymous"
-/>
-<script is:inline defer src="/live2d/autoload.js"></script>
+<span class="companion-control">
+  <button type="button" data-companion data-loading={lang === 'zh' ? '正在加载…' : 'Loading…'}>
+    {lang === 'zh' ? '召唤挂件' : 'Meet the mascot'}
+  </button>
+  <span role="status" data-companion-error hidden>{lang === 'zh' ? '加载失败，请重试' : 'Couldn’t load. Try again.'}</span>
+</span>
+
+<style>
+  button { cursor: pointer; }
+  button:hover { color: var(--accent-color); }
+  @media (max-width: 767px) { .companion-control { display: none; } }
+</style>
+
+<script>
+  let loaded = false;
+  let loading = false;
+
+  function hideControl() {
+    if (loaded) document.querySelector<HTMLElement>('.companion-control')?.setAttribute('hidden', '');
+  }
+
+  document.addEventListener('astro:page-load', hideControl);
+  document.addEventListener('astro:before-swap', (event) => {
+    for (const id of ['waifu', 'waifu-toggle']) {
+      const element = document.getElementById(id);
+      if (element) event.newDocument.body.append(element);
+    }
+  });
+
+  document.addEventListener('click', async (event) => {
+    const button = event.target instanceof Element && event.target.closest<HTMLButtonElement>('[data-companion]');
+    if (!button || loading || loaded) return;
+    const label = button.textContent;
+    const error = button.parentElement?.querySelector<HTMLElement>('[data-companion-error]');
+    if (error) error.hidden = true;
+    button.disabled = true;
+    button.textContent = button.dataset.loading ?? '';
+    loading = true;
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = '/live2d/waifu.css';
+    stylesheet.id = 'companion-style';
+    try {
+      await new Promise<void>((resolve, reject) => {
+        stylesheet.onload = () => resolve();
+        stylesheet.onerror = () => reject();
+        document.head.append(stylesheet);
+      });
+      const source = '/live2d/autoload.js';
+      const { default: initialize } = await import(/* @vite-ignore */ source);
+      initialize();
+      loaded = true;
+      hideControl();
+    } catch {
+      stylesheet.remove();
+      if (error) error.hidden = false;
+    } finally {
+      button.textContent = label;
+      button.disabled = false;
+      loading = false;
+    }
+  });
+
+  document.addEventListener('astro:before-swap', (event) => {
+    const style = document.getElementById('companion-style');
+    if (style) event.newDocument.head.append(style);
+  });
+</script>

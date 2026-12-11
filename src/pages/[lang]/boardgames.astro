@@ -1,208 +1,128 @@
 ---
-import { useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import bgData from '../../data/boardgames.json';
-import Ltq from '../../components/3dltq_3.astro';
+import data from '../../data/boardgames.json';
 import '../../styles/boardgames.css';
 
 export function getStaticPaths() {
   return [{ params: { lang: 'zh' } }, { params: { lang: 'en' } }];
 }
 
-const { lang } = Astro.params;
-const currentLang = (lang === 'en' ? 'en' : 'zh') as 'zh' | 'en';
-const games = bgData[currentLang];
-const t = useTranslations(currentLang); 
+const lang = Astro.params.lang === 'en' ? 'en' : 'zh';
+const isZh = lang === 'zh';
+const games = data[lang];
+const title = isZh ? '桌游墙' : 'Board game shelf';
+const labels = isZh
+  ? { query: '搜索桌游', placeholder: '名称、类型或关键词', all: '所有状态', status: '库存', players: '人数', time: '时长', weight: '复杂度', rules: '游戏规则', more: '加载更多', empty: '没有符合条件的桌游。', unit: '款桌游' }
+  : { query: 'Find a game', placeholder: 'Name, genre, or keyword', all: 'All statuses', status: 'Availability', players: 'Players', time: 'Play time', weight: 'Weight', rules: 'Rules', more: 'Show more', empty: 'No matching games.', unit: 'games' };
+const statuses: Record<string, string> = {
+  in_library: isZh ? '在库' : 'In library',
+  lent_out: isZh ? '已借出' : 'Lent out',
+};
+const normalizeStatus = (status: string) => status.toLowerCase().replace(/^in_stock$/, 'in_library');
+const availableStatuses = [...new Set(games.map(game => normalizeStatus(game.status)))];
+const thumbs = new Set(Object.keys(import.meta.glob('/public/images/boardgames/thumbs/*.webp')).map(path => path.replace('/public', '')));
 ---
 
-<Layout title={t('nav.boardgames')} lang={currentLang}>
-  <Ltq/>
-  <div class="calendar-bg jules-container max-w-6xl mx-auto pt-6 pb-40 px-4 w-full">
-    
-    <header class="mb-12">
-      <div class="flex justify-between items-end mb-8">
-          <div class="terminal-loader loading font-mono text-sm">
-              <p>> INITIALIZING_PHYSICAL_CABINET_V5...</p>
-              <p>> LOADING_GRID_INTERFACE...</p>
-              <p>> ASSET_VISUALIZATION: 3D_CUBE_READY</p>
-          </div>
-      </div>
-      <h1 class="text-4xl font-bold font-pixel text-[var(--text-primary)]">
-        {t('nav.boardgames')}
-      </h1>
+<Layout title={title} lang={lang}>
+  <section class="shelf-page">
+    <header class="shelf-heading">
+      <h1>{title}</h1>
+      <p>{isZh ? '我的桌游收藏。可以按名字或类型找一款游戏，再展开查看人数、时长和复杂度。'
+        : 'My board game collection. Find a game by name or genre, then open it for players, play time, and weight.'}</p>
     </header>
 
-    <div class="border-2 border-dashed border-yellow-500 bg-yellow-500/10 text-yellow-500 p-4 mb-10 font-pixel animate-pulse flex items-center justify-center gap-4">
-        <span>⚠️</span>
-        <p>{lang === 'zh' ? 'SYSTEM_WARNING: 模块正在施工中 (UNDER CONSTRUCTION)...' : 'SYSTEM_WARNING: MODULE UNDER CONSTRUCTION...'}</p>
-        <span>⚠️</span>
+    <div class="shelf-tools" data-shelf-tools hidden>
+      <label>
+        <span>{labels.query}</span>
+        <input type="search" data-game-query placeholder={labels.placeholder} />
+      </label>
+      {availableStatuses.length > 1 && (
+        <label>
+          <span id="game-status-label">{labels.status}</span>
+          <select aria-labelledby="game-status-label" data-game-status>
+            <option value="">{labels.all}</option>
+            {availableStatuses.map(status => <option value={status}>{statuses[status] ?? status}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
+    <p class="shelf-count" role="status" data-shelf-count data-unit={labels.unit} data-one={isZh ? '款桌游' : 'game'} data-empty={labels.empty}>{games.length} {labels.unit}</p>
+
+    <div class="shelf-grid">
+      {games.map(game => {
+        const status = normalizeStatus(game.status);
+        const thumb = game.cover.replace(/([^/]+)\.png$/, 'thumbs/$1.webp');
+        const optimized = thumbs.has(thumb);
+        return (
+          <details class="game-card" data-game-card data-status={status}
+            data-words={[game.name, ...game.tags, game.desc].join(' ')}>
+            <summary>
+              <div class="game-cover">
+                <img src={optimized ? thumb : game.cover} alt="" width="300" height="300" loading="lazy" decoding="async" />
+              </div>
+              <span class="game-name">{game.name}</span>
+              <span class="game-genre">{game.tags.join(' · ')}</span>
+            </summary>
+            <div class="game-details">
+              <dl>
+                <div><dt>{labels.players}</dt><dd>{game.players}</dd></div>
+                <div><dt>{labels.time}</dt><dd>{game.playtime}</dd></div>
+                <div><dt>{labels.weight}</dt><dd>{game.weight}</dd></div>
+                <div><dt>{labels.status}</dt><dd>{statuses[status] ?? game.status}</dd></div>
+              </dl>
+              {game.desc && <p>{game.desc}</p>}
+              {game.rules_url && game.rules_url !== '#' && <a href={game.rules_url}>{labels.rules} ↗</a>}
+            </div>
+          </details>
+        );
+      })}
     </div>
 
-    <div>
-        <div class="flex flex-wrap gap-4 mb-10 items-center justify-between font-pixel relative z-10">
-          <div class="flex gap-4 text-xs" id="filter-group">
-            <button class="jules-btn filter-btn px-4 py-1 active" data-filter="all">[ ALL ]</button>
-            <button class="jules-btn filter-btn px-4 py-1" data-filter="in_stock">[ IN_STOCK ]</button>
-            <button class="jules-btn filter-btn px-4 py-1 text-red-500" data-filter="lent_out">[ LENT_OUT ]</button>
-          </div>
-          
-          <div class="relative">
-             <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[var(--accent-color)]">></span>
-             <input type="text" id="searchInput" placeholder="SEARCH_ASSETS..." class="bg-black/50 border border-[var(--accent-color)] text-[var(--text-primary)] pl-6 pr-3 py-1 font-mono text-sm focus:outline-none focus:ring-1 focus:ring-[var(--accent-color)] w-64 transition-all" />
-          </div>
-        </div>
-
-        <div class="calendar-wrap js relative w-full" style="min-height: 85vh;">
-          <div class="calendar" id="games-grid">
-              {games.map(game => (
-                  <div class="cube" 
-                      data-bg-color={game.color} 
-                      data-title={game.name} 
-                      data-name={game.name} 
-                      data-cover={game.cover}
-                      data-players={game.players}
-                      data-playtime={game.playtime}
-                      data-status={game.status || 'in_stock'}
-                      data-desc={game.desc || ''}>
-                  </div>
-              ))}
-          </div>
-
-          <div class="content">
-              {games.map(game => (
-                  <div class="content__block w-full">
-                      <div class="flex flex-col md:flex-row gap-8 max-w-5xl mx-auto w-full items-center md:items-start pt-10">
-                          
-                          <div class="content__cover w-full md:w-[40%] aspect-square bg-cover bg-center border-2 border-[var(--accent-color)] shadow-[0_0_20px_rgba(88,199,250,0.3)]" style={`background-image: url('${game.cover}')`}></div>
-                          
-                          <div class="w-full md:w-[60%] text-left flex flex-col gap-4 font-mono">
-                              
-                              <h3 class="content__title text-3xl md:text-5xl font-bold font-pixel text-[var(--text-primary)] m-0 drop-shadow-md">{game.name || 'SYSTEM_ASSET'}</h3>
-                              
-                              <div class="content__meta grid grid-cols-2 gap-3 text-sm text-gray-300 bg-black/60 p-4 border border-gray-700 backdrop-blur-sm w-full">
-                              <p><span class="text-gray-500">PLYRS:</span> <span class="font-bold text-white">{game.players || 'N/A'}</span></p>
-                              <p><span class="text-gray-500">TIME:</span> <span class="font-bold text-white">{game.playtime || 'N/A'}</span></p>
-                              <p><span class="text-gray-500">WGHT:</span> <span class="text-yellow-400 font-bold">{game.weight || 'N/A'}</span></p>
-                              <p><span class="text-gray-500">STAT:</span> <span class={game.status === 'in_stock' ? 'text-green-400 font-bold' : 'text-red-500 font-bold'}>{game.status === 'in_stock' ? '[ IN_STOCK ]' : '[ LENT_OUT ]'}</span></p>
-                              <p class="col-span-2 text-xs mt-1 border-t border-dashed border-gray-700 pt-2"><span class="text-gray-500">TAGS:</span> <span>{game.tags ? game.tags.join(', ') : 'N/A'}</span></p>
-                              </div>
-
-                              <div class="content__description text-sm leading-relaxed text-gray-400 bg-black/40 p-4 border border-gray-800 w-full">
-                              <span class="text-[var(--accent-color)] block mb-2 font-bold">> SYSTEM_DESC_LOG:</span>
-                              <p>{game.desc || 'NO_DATA_FOUND'}</p>
-                              
-                              <div class="mt-6 pt-4 border-t border-gray-800">
-                                  {/* {game.url ? 
-                                      <a href={game.url} target="_blank" class="text-[var(--accent-color)] hover:text-white transition-colors underline decoration-dashed underline-offset-4">> INITIALIZE_EXTERNAL_LINK</a> : 
-                                      <span class="text-gray-600">> NO_EXTERNAL_LINK_DETECTED</span>
-                                  } */}
-                              </div>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-              ))}
-          <div class="content__number">0</div>
-          <button class="btn-back" aria-label="Back to the grid view">&crarr;</button>
-          </div>
-      </div>
-    </div>
-  </div>
-
-  <script is:inline defer src="/3dltq/autoload.js"></script>
-
-  <script is:inline>
-    // 纯粹的筛选逻辑，直接操作 main.js 生成好的 3D 方块
-    document.addEventListener('astro:page-load', () => {
-        const searchInput = document.getElementById('searchInput');
-        const filterBtns = document.querySelectorAll('.filter-btn');
-
-        function applyFilters() {
-            if (!searchInput) return;
-            const term = searchInput.value.toLowerCase();
-            const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
-            
-            // 抓取在 main.js 中被我们贴上 'filterable-cube' 标签的新方块
-            const cubes = document.querySelectorAll('.filterable-cube');
-
-            cubes.forEach((cube) => {
-                const title = (cube.dataset.title || '').toLowerCase();
-                const desc = (cube.dataset.desc || '').toLowerCase();
-                const status = cube.dataset.status || 'in_stock';
-
-                const matchesSearch = title.includes(term) || desc.includes(term);
-                const matchesFilter = activeFilter === 'all' || status === activeFilter;
-
-                if (matchesSearch && matchesFilter) {
-                    cube.style.display = '';
-                    // 强制触发重绘，修复 Flex 布局下突然显示导致的动画卡顿
-                    cube.style.opacity = '1'; 
-                    cube.style.pointerEvents = 'auto';
-                } else {
-                    cube.style.display = 'none';
-                    cube.style.opacity = '0';
-                    cube.style.pointerEvents = 'none';
-                }
-            });
-        }
-
-        if (searchInput) searchInput.addEventListener('input', applyFilters);
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                filterBtns.forEach(b => b.classList.remove('active', 'text-yellow-400'));
-                e.target.classList.add('active');
-                if(e.target.dataset.filter === 'all') e.target.classList.add('text-yellow-400');
-                applyFilters();
-            });
-        });
-    });
-  </script>
-
-  <style is:global>
-    /* 强行撑开绝对定位的副作用 */
-    .calendar-wrap {
-        position: relative !important;
-    }
-    
-    /* 消除原版样式对标题和描述的强制居中，适配现在的左右布局 */
-    .js .content__block {
-        padding-top: 5vh !important;
-        align-items: flex-start !important;
-    }
-    
-    /* 强制重写详情激活状态，避免被 Tailwind 的预设覆盖 */
-    .js .content__block--current {
-        opacity: 1 !important;
-        visibility: visible !important;
-        pointer-events: auto !important;
-        z-index: 999 !important;
-    }
-
-    /* 优化原版线条和排版间距 */
-    .content__meta::before {
-        content: none !important;
-    }
-    .content__meta, .content__description {
-        font-family: inherit !important;
-        padding: 1rem !important;
-        margin: 0 !important;
-        width: 100% !important;
-        opacity: 0; /* 配合 anime.js 的从 0 到 1 渐显 */
-    }
-    .content__description {
-        font-size: 0.875rem !important; 
-    }
-
-    /* 加上封面的丝滑渐显动画，不让它突兀出现 */
-    .content__cover {
-        opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.8s ease-out 0.6s, transform 0.8s ease-out 0.6s;
-    }
-    .content__block--current .content__cover {
-        opacity: 1;
-        transform: translateY(0);
-    }
-</style>
+    <button class="jules-btn shelf-more" type="button" data-games-more hidden>{labels.more} ↓</button>
+  </section>
 </Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const tools = document.querySelector<HTMLElement>('[data-shelf-tools]');
+    const query = tools?.querySelector<HTMLInputElement>('[data-game-query]');
+    const status = tools?.querySelector<HTMLSelectElement>('[data-game-status]');
+    const count = document.querySelector<HTMLElement>('[data-shelf-count]');
+    const more = document.querySelector<HTMLButtonElement>('[data-games-more]');
+    if (!tools || !query || !count || !more) return;
+    const cards = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-game-card]'), card => ({
+      card,
+      text: (card.dataset.words ?? '').toLocaleLowerCase(),
+    }));
+    const pageSize = 16;
+    let limit = pageSize;
+
+    function showMatches(focusAt?: number) {
+      if (!query || !count || !more) return;
+      const terms = query.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+      let matches = 0;
+      for (const { card, text } of cards) {
+        const match = (!status?.value || card.dataset.status === status.value) && terms.every(term => text.includes(term));
+        if (match) matches++;
+        card.hidden = !match || matches > limit;
+        if (!card.hidden && matches === focusAt) card.querySelector('summary')?.focus();
+      }
+      count.textContent = matches ? `${matches} ${matches === 1 ? count.dataset.one : count.dataset.unit}` : count.dataset.empty ?? '';
+      more.hidden = matches <= limit;
+    }
+
+    function resetLimit() {
+      limit = pageSize;
+      showMatches();
+    }
+    query.addEventListener('input', resetLimit);
+    status?.addEventListener('change', resetLimit);
+    more.addEventListener('click', () => {
+      const focusAt = limit + 1;
+      limit += pageSize;
+      showMatches(focusAt);
+    });
+    tools.hidden = false;
+    showMatches();
+  });
+</script>

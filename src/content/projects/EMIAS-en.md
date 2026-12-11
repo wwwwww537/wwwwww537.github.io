@@ -14,7 +14,7 @@ tech: ['Python', 'Gradio 5.20.0', 'PyTorch', 'SAM', 'UNet']
 ## 🎥 Demonstration Video
 
 <!-- Replace "demo-video.mp4" with the actual path or URL of your video -->
-<video controls width="100%" poster="/images/EMIAS-封面.jpg">
+<video controls preload="none" width="100%" poster="/images/EMIAS-封面.jpg">
   <source src="/files/EMIAS.mp4" type="video/mp4" />
   Your browser does not support the video tag.
 </video>

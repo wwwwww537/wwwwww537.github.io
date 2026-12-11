@@ -1,73 +1,29 @@
-/* --- 全局 3D 环境 --- */
-.terminal-loader p {
-  width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  border-right: 2px solid transparent; /* 初始隐藏光标 */
-  font-family: var(--font-mono);
-  color: var(--accent-color);
-  font-size: 0.75rem;
-  margin-bottom: 4px;
-  
-  /* 直接将动画绑定在 p 标签上，干掉 .loading 辅助类 */
-  animation: 
-    typing 1s steps(30, end) forwards,
-    blink 0.4s step-end 3,         
-    hide-cursor 0s 1.2s forwards;  
-}
+.shelf-page { padding-top: clamp(2.5rem, 6vw, 5rem); }
+.shelf-heading h1 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); font-weight: 850; letter-spacing: -.05em; line-height: 1.2; }
+.shelf-heading p { color: var(--text-secondary); margin-top: .8rem; }
+.shelf-tools { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 1.6rem; }
+.shelf-tools label { display: grid; gap: .3rem; min-width: 0; color: var(--text-secondary); font-size: .82rem; }
+.shelf-tools label:first-child { width: min(100%, 320px); }
+.shelf-tools input, .shelf-tools select { min-width: 0; min-height: 42px; padding: .45rem .7rem; border: 1px solid var(--border-color); border-radius: .45rem; background: var(--surface-color); color: var(--text-primary); }
+.shelf-count { color: var(--text-secondary); font-size: .85rem; margin-block: 1rem .75rem; }
+.shelf-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: .9rem; }
+.game-card { min-width: 0; border: 1px solid var(--border-color); border-radius: .65rem; background: var(--surface-color); }
+.game-card:hover, .game-card[open] { border-color: var(--accent-color); }
+.game-card summary { position: relative; display: grid; gap: .34rem; list-style: none; cursor: pointer; padding: .55rem .55rem .85rem; border-radius: inherit; }
+.game-card summary::-webkit-details-marker { display: none; }
+.game-card summary::after { content: '+'; position: absolute; right: .75rem; bottom: .72rem; color: var(--accent-color); }
+.game-card[open] summary::after { content: '−'; }
+.game-cover { display: grid; place-items: center; aspect-ratio: 1; padding: .45rem; background: var(--bg-color); border-radius: .35rem; }
+.game-cover img { display: block; width: 100%; height: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.game-name { font-weight: 750; line-height: 1.35; margin-top: .2rem; overflow-wrap: anywhere; }
+.game-genre { color: var(--text-secondary); font-size: .76rem; padding-inline-end: .95rem; overflow-wrap: anywhere; }
+.game-details { border-top: 1px solid var(--border-color); margin-inline: .55rem; padding-block: .7rem; font-size: .8rem; overflow-wrap: anywhere; }
+.game-details dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.game-details dt { color: var(--text-secondary); }
+.game-details dd { font-weight: 650; }
+.game-details p, .game-details a { display: block; margin-top: .55rem; }
+.game-details a { color: var(--accent-color); text-decoration: underline; }
+.shelf-more { display: flex; padding: .65rem 1rem; margin: 1.5rem auto 0; }
 
-/* 为每一行单独分配延迟时间：typing延迟, blink延迟, hide延迟 */
-.terminal-loader p:nth-child(1) { 
-  animation-delay: 0s, 0s, 1.2s; 
-}
-.terminal-loader p:nth-child(2) { 
-  animation-delay: 0.8s, 0.8s, 2.0s; 
-}
-.terminal-loader p:nth-child(3) { 
-  animation-delay: 1.6s, 1.6s, 2.8s; 
-}
-
-/* --- 关键帧定义 --- */
-@keyframes typing {
-  from { width: 0; border-right-color: var(--accent-color); }
-  to { width: 100%; border-right-color: var(--accent-color); }
-}
-
-@keyframes blink {
-  0%, 100% { border-right-color: transparent; }
-  50% { border-right-color: var(--accent-color); }
-}
-
-@keyframes hide-cursor {
-  to { border-right-color: transparent; border-right-width: 0; }
-}
-
-/* 模态框动画基础状态：隐藏并缩小 */
-dialog#game-modal {
-    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease-out;
-    transform: scale(0.1);
-    opacity: 0;
-}
-
-/* 模态框展开状态 */
-dialog#game-modal.dialog-open {
-    transform: scale(1);
-    opacity: 1;
-}
-
-/* 隐藏原生 dialog 原本粗糙的边框 */
-dialog#game-modal::backdrop {
-    background: transparent; /* 背景色在 Tailwind 的 class 中用 backdrop:bg-black/80 控制了 */
-}
-
-/* 优化描述框里的滚动条外观 (Cyber 风) */
-.custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.3);
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--accent-color, #58c7fa);
-    border-radius: 3px;
-}
+@media (max-width: 860px) { .shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } }

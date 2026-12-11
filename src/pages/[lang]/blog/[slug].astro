@@ -1,68 +1,89 @@
 ---
-// src/pages/[lang]/blog/[slug].astro
 import { getCollection, render } from 'astro:content';
-import { useTranslations } from '../../../i18n/utils';
 import Layout from '../../../layouts/Layout.astro';
+import 'katex/dist/katex.min.css';
 import '../../../styles/blog-detail.css';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
-  
   return posts.map(post => ({
-    params: { 
-      lang: post.data.lang, 
-      slug: post.id 
-    },
+    params: { lang: post.data.lang, slug: post.id },
     props: { post },
   }));
 }
 
-const { lang } = Astro.params;
 const { post } = Astro.props;
-
-const { Content } = await render(post);
-const currentLang = (lang === 'en' ? 'en' : 'zh') as 'zh' | 'en';
-const t = useTranslations(currentLang);
+const { Content, headings } = await render(post);
+const { lang, title, desc, pubDate, category, tech } = post.data;
+const isZh = lang === 'zh';
+const date = pubDate.toISOString();
+const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 
-<Layout title={`${post.data.title} - Jules Console`} lang={currentLang}>
-  
-  <article class="jules-container max-w-4xl mx-auto pt-6 pb-20 px-4">
-    
-    <div class="flex items-center gap-3 text-sm font-mono text-[var(--text-secondary)] mb-6 opacity-80">
-      <span class="text-[var(--accent-color)]">root@jules</span>
-      <span>:</span>
-      <span>~/workspace/logs/{post.id}.md</span>
-    </div>
-
-    <header class="blog-header">
-      <h1 transition:name={`title-${post.id}`}>{post.data.title}</h1>
-      
-      <div class="blog-meta">
-        <span class="date">
-          <span class="text-[var(--accent-color)] font-pixel">{t('blog.date')}:</span> 
-          {post.data.pubDate.toLocaleDateString()}
-        </span>
-        <span class="category">
-          <span class="text-[var(--accent-color)] font-pixel">{t('blog.dir')}:</span> 
-          /{post.data.category}
-        </span>
-        <div class="blog-tags">
-          {post.data.tech.map((tech: string) => <span class="blog-tag">#{tech}</span>)}
-        </div>
+<Layout title={title} lang={lang} description={desc}>
+  <article class="reading-page" data-reading-page
+    data-copy={isZh ? '复制代码' : 'Copy code'} data-copied={isZh ? '已复制' : 'Copied'}
+    data-copy-error={isZh ? '复制失败' : 'Couldn’t copy'}>
+    <a class="reading-back" href={`/${lang}/blog`}>← {isZh ? '全部笔记' : 'All notes'}</a>
+    <header class="reading-header">
+      <div class="reading-meta">
+        <time datetime={date}>{date.slice(0, 10).replaceAll('-', '.')}</time>
+        <span>{category}</span>
       </div>
+      <h1 data-pagefind-meta="title">{title}</h1>
+      <p>{desc}</p>
+      <ul class="reading-tags" aria-label={isZh ? '技术标签' : 'Technology tags'}>
+        {tech.map(tag => <li>{tag}</li>)}
+      </ul>
     </header>
-
-    <div class="markdown-body jules-card p-6 md:p-10 border-0 md:border-3">
+    {outline.length > 1 && (
+      <details class="reading-outline" data-pagefind-ignore>
+        <summary>{isZh ? '文章目录' : 'On this page'}</summary>
+        <ol>
+          {outline.map(({ depth, slug, text }) => (
+            <li class:list={[{ 'nested-heading': depth === 3 }]}><a href={`#${slug}`}>{text}</a></li>
+          ))}
+        </ol>
+      </details>
+    )}
+    <div class="markdown-body reading-content">
       <Content />
     </div>
-
-    <div class="back-link-container">
-      <a href={`/${lang}/blog`} class="jules-btn inline-block px-8 py-2">
-        &lt; RUN: return_to_list()
-      </a>
-    </div>
-
   </article>
-  
 </Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const article = document.querySelector<HTMLElement>('[data-reading-page]');
+    if (!article) return;
+    for (const pre of article.querySelectorAll('pre')) {
+      const code = pre.querySelector('code');
+      if (!code || pre.parentElement?.classList.contains('copyable-code')) continue;
+      const wrapper = document.createElement('div');
+      const button = document.createElement('button');
+      const status = document.createElement('span');
+      wrapper.className = 'copyable-code';
+      button.type = 'button';
+      button.className = 'code-copy';
+      button.textContent = article.dataset.copy ?? 'Copy';
+      status.className = 'sr-only';
+      status.setAttribute('role', 'status');
+      let reset: number | undefined;
+      button.addEventListener('click', async () => {
+        window.clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(code.textContent ?? '');
+          status.textContent = button.textContent = article.dataset.copied ?? '';
+        } catch {
+          status.textContent = button.textContent = article.dataset.copyError ?? '';
+        }
+        reset = window.setTimeout(() => {
+          button.textContent = article.dataset.copy ?? 'Copy';
+          status.textContent = '';
+        }, 1800);
+      });
+      pre.before(wrapper);
+      wrapper.append(button, pre, status);
+    }
+  });
+</script>

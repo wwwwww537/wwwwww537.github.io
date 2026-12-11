@@ -1,6 +1,6 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
-const InteractiveCalendar = ({ key, lang, events }) => {
+const InteractiveCalendar = ({ lang, events }) => {
   const dayLabels = lang === 'zh' 
     ? ['日', '一', '二', '三', '四', '五', '六']
     : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];

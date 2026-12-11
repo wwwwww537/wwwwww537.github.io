@@ -1,166 +1,113 @@
 ---
-// src/pages/[lang]/index.astro
 import { getCollection } from 'astro:content';
-import { useTranslations } from '../../i18n/utils';
 import Layout from '../../layouts/Layout.astro';
-import scheduleData from '../../data/schedule.json'; 
+import scheduleData from '../../data/schedule.json';
+import boardgames from '../../data/boardgames.json';
 import '../../styles/home.css';
 
 export function getStaticPaths() {
-  return [
-    { params: { lang: 'zh' } },
-    { params: { lang: 'en' } }
-  ];
+  return [{ params: { lang: 'zh' } }, { params: { lang: 'en' } }];
 }
 
-const { lang } = Astro.params;
-const currentLang = (lang === 'en' ? 'en' : 'zh') as 'zh' | 'en';
-const t = useTranslations(currentLang);
-const getRelativePath = (path: string) => `/${currentLang}${path}`;
-
-const logs = scheduleData[currentLang].events.slice().reverse().slice(0, 3);
-
-const allProjects = await getCollection('projects', ({ data }) => data.lang === currentLang);
-const displayProjects = allProjects.slice(0, 3);
+const lang = Astro.params.lang === 'en' ? 'en' : 'zh';
+const isZh = lang === 'zh';
+const path = (suffix: string) => `/${lang}/${suffix}`;
+const [posts, projects] = await Promise.all([
+  getCollection('blog', ({ data }) => data.lang === lang),
+  getCollection('projects', ({ data }) => data.lang === lang),
+]);
+const recent = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate).slice(0, 3);
+const activity = scheduleData[lang].events.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+const skills = ['C# / .NET', 'SQL Server', 'Astro', 'React', 'Node.js'];
 ---
 
-<Layout title="Wwwwww537 - Jules Console" lang={currentLang}>
-  
-  <div class="jules-container max-w-6xl mx-auto flex flex-col md:flex-row gap-6 items-start pt-6 pb-16 px-4">
-    
-    <aside class="w-full md:w-[300px] flex-shrink-0 flex flex-col gap-6 md:sticky top-20 z-10">
-      
-      <div class="jules-card data-stream-border p-6 flex flex-col items-center text-center">
-        <div class="w-20 h-20 rounded-[1rem] border-2 border-[var(--text-primary)] dark:border-[rgba(255,255,255,0.4)] bg-[var(--accent-color)]/20 flex items-center justify-center text-3xl mb-4 relative">
-          <img 
-            src="/logo.png" 
-            alt="Profile Avatar" 
-            class="relative z-10 w-full h-full object-cover rounded-[14px]" 
-          />
-          <div class="absolute inset-0 border-2 border-[var(--accent-color)] rounded-[1rem] transform translate-x-1.5 translate-y-1.5 -z-10 opacity-50"></div>
-        </div>
-        
-        <h1 class="text-2xl font-bold text-[var(--text-primary)] mb-1">Wwwwww537</h1>
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/30 text-green-600 dark:text-green-400 text-xs mb-6 pixel-text font-bold">
-          <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> {t('home.profile.status')}
-        </div>
-        
-        <p class="text-[var(--text-secondary)] text-sm leading-relaxed mb-6">
-          {t('home.profile.title')}<br/>
-          {t('home.profile.subTitle')}
-        </p>
-
-        <div class="w-full flex flex-col gap-3">
-          <a href="https://github.com/wwwwww537" target="_blank" class="jules-btn w-full py-2.5">GitHub</a>
-        </div>
+<Layout title={isZh ? '开发手记' : 'Field Notes'} lang={lang}>
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <p class="hero-author"><span aria-hidden="true">✳</span> {isZh ? 'WWWWWW537 的开发手记' : 'FIELD NOTES BY WWWWWW537'}</p>
+      <h1 id="home-title">
+        {isZh ? <>写点代码，<br /><em>偶尔掷骰子。</em></> : <>I write code.<br /><em>I roll dice.</em></>}
+      </h1>
+      <p class="hero-description">{isZh
+        ? '我是 Wwwwww537，一名软件工程师，也是桌游新手。这里记着开发中遇到的问题、做过的项目，还有我收藏的桌游。'
+        : 'I’m Wwwwww537, a software engineer and board game rookie. This is where I write about problems I’ve worked through, things I’ve built, and games I’ve collected.'}</p>
+      <div class="hero-actions">
+        <a class="hero-action primary-action" href={path('blog')}>{isZh ? '浏览笔记' : 'Read the notes'} <span aria-hidden="true">→</span></a>
+        <a class="hero-action" href="https://github.com/wwwwww537">GitHub <span aria-hidden="true">↗</span></a>
       </div>
+    </div>
+    <figure class="hero-art">
+      <img src="/images/desk-notes.webp" srcset="/images/desk-notes-small.webp 640w, /images/desk-notes.webp 1120w"
+        sizes="(max-width: 760px) calc(100vw - 40px), 550px" width="1120" height="840"
+        alt={isZh ? '钴蓝色桌面上的键盘轴与半透明骰子' : 'A keyboard switch and translucent dice on a cobalt blue desk'}
+        fetchpriority="high" decoding="async" />
+    </figure>
+  </section>
 
-      <div class="jules-card data-stream-border p-4">
-        <h2 class="text-xs text-[var(--text-secondary)] mb-3 px-2">/// MENU</h2>
-        <nav class="flex flex-col gap-2">
-          <a href={getRelativePath('/schedule')} class="jules-nav-item group">
-            <span>📅 {t('nav.schedule')}</span> <span class="opacity-0 group-hover:opacity-100 transition-opacity">-></span>
-          </a>
-          <a href={getRelativePath('/boardgames')} class="jules-nav-item group">
-            <span>🎲 {t('nav.boardgames')}</span> <span class="opacity-0 group-hover:opacity-100 transition-opacity">-></span>
-          </a>
-          <a href={getRelativePath('/awards')} class="jules-nav-item group">
-            <span>🏆 {t('nav.awards')}</span> <span class="opacity-0 group-hover:opacity-100 transition-opacity">-></span>
-          </a>
-        </nav>
-      </div>
-
-    </aside>
-
-    <main class="flex-1 w-full jules-card data-stream-border p-6 md:p-10 flex flex-col">
-      
-      <div class="flex items-center justify-between mb-8 pb-4 border-b-2 border-dashed border-[var(--border-color)]">
-        <div class="flex items-center gap-3 text-sm text-[var(--text-secondary)] pixel-text">
-          <span class="text-[var(--accent-color)] text-lg">★</span> 
-          <span>~/workspace/dashboard</span>
-        </div>
-        <div class="text-xs px-2 py-1 bg-black/5 dark:bg-white/5 rounded border border-[var(--border-color)] pixel-text">
-          v4.0.2
-        </div>
-      </div>
-
-      <section class="mb-10">
-        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
-          <span class="text-[var(--accent-color)]">#</span> Stack
-        </h3>
-        <div class="flex flex-wrap gap-3">
-          <span class="jules-tag">C# / .NET</span>
-          <span class="jules-tag">Astro</span>
-          <span class="jules-tag">React</span>
-          <span class="jules-tag">Node.js</span>
-          <span class="jules-tag">SQL Server</span>
-        </div>
-      </section>
-
-      <section class="mb-10">
-        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
-          <span class="text-[var(--accent-color)]">#</span> Systems
-        </h3>
-        {displayProjects.map((proj) => (
-          <a href={`/${lang}/projects/${proj.id}`} class="block group">
-            <div class="jules-inner-card group-hover:border-[var(--text-primary)] transition-all">
-              <div class="flex justify-between items-start mb-2">
-                <h4 class="text-xl font-bold group-hover:text-[var(--accent-color)] transition-colors font-pixel">
-                  {proj.data.title}
-                </h4>
-                <span class="text-[10px] px-2 py-0.5 border-2 border-[var(--text-primary)] font-bold font-pixel">
-                  {proj.data.status}
-                </span>
-              </div>
-              <p class="text-[var(--text-secondary)] text-sm mb-4 leading-relaxed line-clamp-2">
-                {proj.data.desc}
-              </p>
-              <div class="flex gap-4 text-[10px] text-[var(--text-secondary)] font-mono uppercase">
-                <span>> ARCH: {proj.data.tech[0]}</span>
-                <span class="text-[var(--accent-color)] group-hover:translate-x-1 transition-transform">
-                  [ ACCESS_DATA ] ->
-                </span>
-              </div>
-            </div>
-          </a>
-        ))}
-      </section>
-
-      <section>
-        <div class="flex items-center justify-between mb-6">
-          <h3 class="text-lg font-bold flex items-center gap-2">
-            <span class="text-[var(--accent-color)]">#</span> Logs
-          </h3>
-          <a href={getRelativePath('/schedule')} class="text-xs hover:text-[var(--accent-color)] underline decoration-dashed transition-colors pixel-text">{t('common.viewAll')}</a>
-        </div>
-        
-        <div class="pl-2 space-y-8">
-          {logs.map((log) => (
-            <div class="relative pl-8 timeline-line flex justify-between items-start gap-4">
-              <div class={`absolute left-0 top-1.5 pixel-dot border-2 bg-[var(--surface-color)] ${log.type === 'work' ? 'border-[var(--accent-color)]' : 'border-[var(--text-primary)]'}`}></div>
-              
-              <div class="flex-1 min-w-0">
-                <div class="text-xs text-[var(--accent-color)] mb-1 pixel-text">{log.date}</div>
-                <h4 class="font-bold truncate">{log.title}</h4>
-                <p class="text-sm text-[var(--text-secondary)] mt-1">{log.desc}</p>
-              </div>
-
-              {log.link && log.link.url && (
-                <a 
-                  href={log.link.url}
-                  target={log.link.type === 'external' ? "_blank" : "_self"}
-                  rel="noopener noreferrer"
-                  class="shrink-0 mt-2 text-xs font-pixel px-3 py-1.5 border border-[var(--text-primary)] text-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--bg-color)] transition-colors inline-block"
-                >
-                  [{log.link.label || (currentLang === 'zh' ? '执行' : 'EXECUTE')}]
-                </a>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-    </main>
-
+  <div class="home-topics" aria-label={isZh ? '常用技术' : 'Tools I use'}>
+    {skills.map(skill => <span>{skill}</span>)}
   </div>
+
+  <section class="home-section" aria-labelledby="latest-title">
+    <div class="section-heading">
+      <h2 id="latest-title">{isZh ? '最新笔记' : 'Latest notes'}</h2>
+      <a class="section-link" href={path('blog')}>{isZh ? '全部笔记' : 'All notes'} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="note-grid">
+      {recent.map(({ id, data }) => (
+        <a class="note-preview" href={path(`blog/${id}`)}>
+          <div class="note-kicker">
+            <span>{data.category}</span>
+            <time datetime={data.pubDate.toISOString()}>{data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time>
+          </div>
+          <h3>{data.title}</h3>
+          <p>{data.desc}</p>
+          <span class="note-arrow" aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="home-lower">
+    <section class="home-section" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <h2 id="projects-title">{isZh ? '在做的项目' : 'Projects'}</h2>
+        <a class="section-link" href={path('projects')}>{isZh ? '全部项目' : 'All projects'} <span aria-hidden="true">↗</span></a>
+      </div>
+      <ul class="home-rows">
+        {projects.slice(0, 4).map(({ id, data }) => (
+          <li>
+            <a href={path(`projects/${id}`)}>
+              <div><h3>{data.title}</h3><p>{data.desc}</p></div>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="home-section" aria-labelledby="activity-title">
+      <div class="section-heading">
+        <h2 id="activity-title">{isZh ? '近期动态' : 'Recent activity'}</h2>
+        <a class="section-link" href={path('schedule')}>{isZh ? '活动记录' : 'Activity log'} <span aria-hidden="true">↗</span></a>
+      </div>
+      <ul class="home-rows">
+        {activity.map(event => (
+          <li class="activity">
+            <time datetime={event.date}>{event.date}</time>
+            <h3>{event.title}</h3>
+            {event.link?.url && <a class="section-link" href={event.link.url}>{event.link.label} <span aria-hidden="true">↗</span></a>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  <a class="shelf-link" href={path('boardgames')}>
+    <span aria-hidden="true" class="shelf-icon">⚄</span>
+    <div>
+      <h2>{isZh ? '我的桌游架' : 'My board game shelf'}</h2>
+      <p>{isZh ? `收藏了 ${boardgames[lang].length} 款桌游` : `${boardgames[lang].length} games in the collection`}</p>
+    </div>
+    <span aria-hidden="true" class="shelf-arrow">↗</span>
+  </a>
 </Layout>

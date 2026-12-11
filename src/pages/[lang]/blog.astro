@@ -1,7 +1,5 @@
 ---
-// src/pages/[lang]/blog.astro
-import { getCollection, type CollectionEntry } from 'astro:content';
-import { useTranslations } from '../../i18n/utils';
+import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/blog.css';
 
@@ -9,91 +7,77 @@ export function getStaticPaths() {
   return [{ params: { lang: 'zh' } }, { params: { lang: 'en' } }];
 }
 
-const { lang } = Astro.params;
-const currentLang = (lang === 'en' ? 'en' : 'zh') as 'zh' | 'en';
-const t = useTranslations(currentLang); 
-
-const allPosts = await getCollection('blog', (post: CollectionEntry<'blog'>) => {
-  return post.data.lang === currentLang;
-});
-const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const categories = [...new Set(sortedPosts.map((post) => post.data.category))];
+const lang = Astro.params.lang === 'en' ? 'en' : 'zh';
+const isZh = lang === 'zh';
+const posts = await getCollection('blog', ({ data }) => data.lang === lang);
+const sorted = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+const categories = [...new Set(sorted.map(({ data }) => data.category))];
+const title = isZh ? '全部笔记' : 'All notes';
 ---
 
-<Layout title={t('nav.blog')} lang={currentLang}>
-  <div class="jules-container max-w-6xl mx-auto pt-6 pb-20 px-4">
-    
-    <header class="mb-12">
-      <div class="flex items-center gap-3 text-sm font-mono text-[var(--text-secondary)] mb-2">
-        <span class="text-[var(--accent-color)]">></span>
-        <span>cat ~/workspace/logs/*.md</span>
-      </div>
-      <h1 class="text-4xl font-bold font-pixel text-[var(--text-primary)]">
-        {t('blog.title')}
-      </h1>
+<Layout title={title} lang={lang}>
+  <section class="notes-page">
+    <header>
+      <h1>{title}</h1>
+      <p>{isZh ? '记录开发中的调试过程、实现思路和研究。' : 'Debugging stories, implementation details, and research.'}</p>
     </header>
+    <div class="notes-tools" hidden data-note-tools>
+      <label>
+        <span>{isZh ? '筛选笔记' : 'Filter notes'}</span>
+        <input type="search" placeholder={isZh ? '标题、摘要或技术标签' : 'Title, summary, or technology'} data-note-query />
+      </label>
+      <label>
+        <span id="note-category-label">{isZh ? '分类' : 'Category'}</span>
+        <select aria-labelledby="note-category-label" data-note-category>
+          <option value="">{isZh ? '全部分类' : 'All categories'}</option>
+          {categories.map(category => <option value={category}>{category}</option>)}
+        </select>
+      </label>
+    </div>
+    <p class="note-count" role="status" data-note-count data-empty={isZh ? '没有符合条件的笔记。' : 'No matching notes.'}
+      data-unit={isZh ? '篇笔记' : 'notes'} data-one={isZh ? '篇笔记' : 'note'}>{sorted.length} {isZh ? '篇笔记' : 'notes'}</p>
 
-    <nav class="category-bar">
-      <button class="category-btn active" data-category="all">{t('common.all')}</button>
-      {categories.map(cat => (
-        <button class="category-btn" data-category={cat}>{cat}</button>
-      ))}
-    </nav>
-
-    <div class="blog-list">
-      {sortedPosts.map(post => (
-        <a href={`/${lang}/blog/${post.id}`} data-category={post.data.category} class="blog-card">
-          <div class="absolute -top-3 -right-3 px-2 py-1 bg-[var(--accent-color)] text-black text-[10px] font-bold font-pixel">
-            LOG_ID: {post.id.slice(0, 5).toUpperCase()}
+    <div class="notes-list">
+      {sorted.map(({ id, data }) => (
+        <article class="note-row" data-note data-category={data.category} data-keywords={data.tech.join(' ')}>
+          <div class="note-meta">
+            <time datetime={data.pubDate.toISOString()}>{data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time>
+            <span>{data.category}</span>
           </div>
-          
-          <h3>{post.data.title}</h3>
-          
-          <p>{post.data.desc}</p>
-          
-          <div class="blog-meta">
-            <span class="date">
-              <span class="opacity-50 tracking-normal">{t('blog.publish')}:</span> {post.data.pubDate.toLocaleDateString()}
-            </span>
-            <span class="category-tag">
-              #{post.data.category}
-            </span>
-          </div>
-        </a>
+          <h2><a href={`/${lang}/blog/${id}`}>{data.title} <span aria-hidden="true">↗</span></a></h2>
+          <p>{data.desc}</p>
+        </article>
       ))}
     </div>
-
-    <div class="mt-20 py-8 border-t-2 border-dashed border-[var(--border-color)] text-center font-mono text-xs opacity-40">
-      EOF (End Of File) - JulesOS v4.0.2
-    </div>
-  </div>
+  </section>
 </Layout>
 
 <script>
   document.addEventListener('astro:page-load', () => {
-    const buttons = document.querySelectorAll('.category-btn');
-    const cards = document.querySelectorAll('.blog-card');
+    const tools = document.querySelector<HTMLElement>('[data-note-tools]');
+    const query = tools?.querySelector<HTMLInputElement>('[data-note-query]');
+    const category = tools?.querySelector<HTMLSelectElement>('[data-note-category]');
+    const count = document.querySelector<HTMLElement>('[data-note-count]');
+    if (!tools || !query || !category || !count) return;
+    const notes = Array.from(document.querySelectorAll<HTMLElement>('[data-note]'), card => ({
+      card,
+      text: `${card.textContent} ${card.dataset.keywords}`.toLocaleLowerCase(),
+    }));
 
-    if (buttons.length === 0 || cards.length === 0) return;
-
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const targetCategory = btn.getAttribute('data-category');
-
-        cards.forEach(card => {
-          const cardCategory = card.getAttribute('data-category');
-          const cardElem = card as HTMLElement;
-          
-          if (targetCategory === 'all' || targetCategory === cardCategory) {
-            cardElem.style.display = ''; 
-          } else {
-            cardElem.style.display = 'none'; 
-          }
-        });
-      });
-    });
+    function filter() {
+      if (!query || !category || !count) return;
+      const terms = query.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const { card, text } of notes) {
+        card.hidden = Boolean(category.value && card.dataset.category !== category.value) ||
+          !terms.every(term => text.includes(term));
+        if (!card.hidden) visible++;
+      }
+      count.textContent = visible ? `${visible} ${visible === 1 ? count.dataset.one : count.dataset.unit}` : count.dataset.empty ?? '';
+    }
+    query.addEventListener('input', filter);
+    category.addEventListener('change', filter);
+    tools.hidden = false;
+    filter();
   });
 </script>
