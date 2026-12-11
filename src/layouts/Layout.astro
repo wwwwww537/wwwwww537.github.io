@@ -26,8 +26,8 @@ const isHome = path === '' || path === `/${lang}`;
 const isChineseHomeAlias = path === '/zh';
 const pageTitle = isHome ? profile.name[lang] + ' · ' + title : title + ' · ' + profile.name[lang];
 const canonical = Astro.site && new URL(isChineseHomeAlias ? '/' : Astro.url.pathname, Astro.site);
-const primary = ['', '/projects', '/blog', '/updates'] as const;
-const secondary = ['/awards', '/boardgames', '/bookmarks'] as const;
+const primary = ['', '/projects', '/blog', '/awards', '/updates'] as const;
+const secondary = ['/boardgames', '/bookmarks'] as const;
 const labels = {
   '': 'nav.home',
   '/blog': 'nav.blog',
@@ -85,6 +85,9 @@ const isCurrent = (section: keyof typeof labels) =>
               {secondary.map(section => (
                 <a href={href(section)} aria-current={isCurrent(section) ? 'page' : undefined}>{t(labels[section])}</a>
               ))}
+              <a href="https://feiyuzai.com/" target="_blank" rel="noopener noreferrer">
+                {isZh ? '摸鱼网站' : 'Coffee break'} <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </details>
         </div>

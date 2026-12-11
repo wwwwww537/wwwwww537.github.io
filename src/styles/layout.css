@@ -78,7 +78,8 @@ body { display: flex; flex-direction: column; }
   .site-main, .nav-container, .footer-inner { width: calc(100% - 2rem); }
   .nav-container { column-gap: .45rem; }
   .nav-controls { gap: .4rem; }
-  .nav-links { gap: .45rem; font-size: .75rem; }
+  .nav-links { flex-wrap: wrap; gap: .35rem .3rem; font-size: .75rem; }
+  .nav-menu { inset-inline-end: 0; }
   .wordmark { font-size: .92rem; }
   .wordmark img { width: 26px; height: 26px; }
 }
