@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: zh
 title: 'jQuery 动态表格：重绘后按钮照常响应'
 desc: '从 OneNote 里的表格行点击和事件重复绑定条目出发，用事件委托管理会被替换的行节点。'

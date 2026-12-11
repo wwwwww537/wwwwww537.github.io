@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import Layout from '../layouts/Layout.astro';
 import { profile } from '../data/profile';
+import { getPublicNotes, getNoteDate } from '../data/notes';
 import scheduleData from '../data/schedule.json';
 import '../styles/home.css';
 
@@ -15,7 +16,7 @@ const { lang } = Astro.props;
 const isZh = lang === 'zh';
 const path = (suffix: string) => `/${lang}/${suffix}/`;
 const [posts, projects] = await Promise.all([
-  getCollection('blog', ({ data }) => data.lang === lang),
+  getPublicNotes(lang),
   getCollection('projects', ({ data }) => data.lang === lang),
 ]);
 const portraitFiles = import.meta.glob<ImageMetadata>('../assets/profile.{jpg,jpeg,png,webp,avif}', {
@@ -25,7 +26,7 @@ const portrait = Object.values(portraitFiles)[0];
 const name = profile.name[lang];
 const featured = ['material-pull', 'quality-doc', 'reimbursement'].flatMap(key =>
   projects.filter(project => project.id === `${key}-${lang}`));
-const recent = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate || a.id.localeCompare(b.id)).slice(0, 4);
+const recent = posts.slice(0, 4);
 const updates = scheduleData[lang].events.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 const description = isZh
   ? '吴涛的个人网站，记录开发笔记、做过的项目和近况。'
@@ -72,18 +73,21 @@ const description = isZh
           <a href={path('blog')}>{isZh ? '全部笔记' : 'All notes'} <span aria-hidden="true">↗</span></a>
         </div>
         <ul class="journal-list">
-          {recent.map(({ id, data }) => (
-            <li>
-              <a href={path(`blog/${id}`)}>
-                <div class="journal-meta">
-                  <time datetime={data.pubDate.toISOString()}>{data.pubDate.toISOString().slice(0, 10)}</time>
-                  <span>{data.tech[0] ?? data.category}</span>
-                </div>
-                <h3>{data.title} <span class="journal-arrow" aria-hidden="true">↗</span></h3>
-                <p>{data.desc}</p>
-              </a>
-            </li>
-          ))}
+          {recent.map(({ id, data }) => {
+            const date = getNoteDate(data);
+            return (
+              <li>
+                <a href={path(`blog/${id}`)}>
+                  <div class="journal-meta">
+                    <time datetime={date.datetime}>{date.label}</time>
+                    <span>{data.tech[0] ?? data.category}</span>
+                  </div>
+                  <h3>{data.title} <span class="journal-arrow" aria-hidden="true">↗</span></h3>
+                  <p>{data.desc}</p>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

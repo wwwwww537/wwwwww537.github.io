@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: zh
 title: 'Layui 表格里的下拉框：用行 ID 保存编辑结果'
 desc: '从 OneNote 的行内下拉框条目出发，整理 Layui 单元格模板、change 事件与重绘后的状态同步。'

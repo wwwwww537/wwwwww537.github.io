@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: en
 title: "Approval time dashboards: define the metric before plotting"
 desc: "From the quality project’s ECharts dashboard to a definition for duration, sample size, and open work."

@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: en
 title: 'Framework7 page events: bind on init and clean up on removal'
 desc: 'Notes on managing listener lifetimes in Framework7 views and deciding when to refresh data.'

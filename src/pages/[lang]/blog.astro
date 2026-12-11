@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublicNotes, getNoteDate } from '../../data/notes';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/blog.css';
 
@@ -9,10 +9,9 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang === 'en' ? 'en' : 'zh';
 const isZh = lang === 'zh';
-const posts = await getCollection('blog', ({ data }) => data.lang === lang);
-const sorted = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate);
-const categories = [...new Set(sorted.map(({ data }) => data.category))];
-const tags = [...new Set(sorted.flatMap(({ data }) => data.tech))].sort((a, b) => a.localeCompare(b, lang));
+const notes = await getPublicNotes(lang);
+const categories = [...new Set(notes.map(({ data }) => data.category))];
+const tags = [...new Set(notes.flatMap(({ data }) => data.tech))].sort((a, b) => a.localeCompare(b, lang));
 const title = isZh ? '工程笔记' : 'Engineering notes';
 ---
 
@@ -43,22 +42,25 @@ const title = isZh ? '工程笔记' : 'Engineering notes';
       </label>
     </div>
     <p class="note-count" role="status" data-note-count data-empty={isZh ? '没有符合条件的笔记。' : 'No matching notes.'}
-      data-unit={isZh ? '篇笔记' : 'notes'} data-one={isZh ? '篇笔记' : 'note'}>{sorted.length} {isZh ? '篇笔记' : 'notes'}</p>
+      data-unit={isZh ? '篇笔记' : 'notes'} data-one={isZh ? '篇笔记' : 'note'}>{notes.length} {isZh ? '篇笔记' : 'notes'}</p>
 
     <div class="notes-list">
-      {sorted.map(({ id, data }) => (
-        <article class="note-row" data-note data-category={data.category}>
-          <div class="note-meta">
-            <time datetime={data.pubDate.toISOString()}>{data.pubDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time>
-            <span>{data.category}</span>
-          </div>
-          <h2><a href={`/${lang}/blog/${id}/`}>{data.title} <span aria-hidden="true">↗</span></a></h2>
-          <p>{data.desc}</p>
-          <ul class="note-tags" aria-label={isZh ? '技术标签' : 'Technology tags'}>
-            {data.tech.map(tag => <li><a href={`?${new URLSearchParams({ tag })}`} data-note-tag-link={tag} data-astro-reload>{tag}</a></li>)}
-          </ul>
-        </article>
-      ))}
+      {notes.map(({ id, data }) => {
+        const date = getNoteDate(data);
+        return (
+          <article class="note-row" data-note data-category={data.category}>
+            <div class="note-meta">
+              <time datetime={date.datetime}>{date.label}</time>
+              <span>{data.category}</span>
+            </div>
+            <h2><a href={`/${lang}/blog/${id}/`}>{data.title} <span aria-hidden="true">↗</span></a></h2>
+            <p>{data.desc}</p>
+            <ul class="note-tags" aria-label={isZh ? '技术标签' : 'Technology tags'}>
+              {data.tech.map(tag => <li><a href={`?${new URLSearchParams({ tag })}`} data-note-tag-link={tag} data-astro-reload>{tag}</a></li>)}
+            </ul>
+          </article>
+        );
+      })}
     </div>
   </section>
 </Layout>

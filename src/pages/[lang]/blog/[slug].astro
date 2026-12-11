@@ -1,11 +1,12 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getPublicNotes, getNoteDate } from '../../../data/notes';
 import Layout from '../../../layouts/Layout.astro';
 import 'katex/dist/katex.min.css';
 import '../../../styles/blog-detail.css';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
+  const posts = await getPublicNotes();
   return posts.map(post => ({
     params: { lang: post.data.lang, slug: post.id },
     props: { post },
@@ -14,9 +15,9 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const { lang, title, desc, pubDate, category, tech } = post.data;
+const { lang, title, desc, retrospective, category, tech } = post.data;
 const isZh = lang === 'zh';
-const date = pubDate.toISOString();
+const date = getNoteDate(post.data);
 const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 
@@ -27,7 +28,8 @@ const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
     <a class="reading-back" href={`/${lang}/blog/`}>← {isZh ? '全部笔记' : 'All notes'}</a>
     <header class="reading-header">
       <div class="reading-meta">
-        <time datetime={date}>{date.slice(0, 10).replaceAll('-', '.')}</time>
+        <time datetime={date.datetime}>{date.label}</time>
+        {retrospective && <span>{isZh ? '项目回顾' : 'Project retrospective'}</span>}
         <span>{category}</span>
       </div>
       <h1 data-pagefind-meta="title">{title}</h1>

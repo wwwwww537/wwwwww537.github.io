@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: en
 title: 'jQuery dynamic tables: keep row actions working after renders'
 desc: 'A delegated-event example prompted by OneNote entries on table row clicks and repeated event binding.'

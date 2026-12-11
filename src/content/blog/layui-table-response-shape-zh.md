@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: zh
 title: 'Layui 表格取数：先检查行数据的结构'
 desc: '结合 OneNote 中的表格取数和 LAY_TABLE_INDEX 报错条目，整理响应适配以及分页总数的验证方法。'

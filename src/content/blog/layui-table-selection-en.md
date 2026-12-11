@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: en
 title: 'Layui table selection: track records by ID'
 desc: 'A note on managing selection, pagination, sorting, and bulk actions in a Layui data table.'

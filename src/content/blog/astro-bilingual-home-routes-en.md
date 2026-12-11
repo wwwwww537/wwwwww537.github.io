@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: en
 title: "Astro bilingual sites: serve the home page at the root"
 desc: "A note on reusable page content, language switching, and compatibility routes in this site."

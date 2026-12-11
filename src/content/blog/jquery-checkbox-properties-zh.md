@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: zh
 title: 'jQuery 复选框的三个状态：选中、默认选中和禁用'
 desc: '从 OneNote 里用 .prop() 禁用 Layui 复选框的片段出发，整理表单状态读写和重绘时的注意事项。'

@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: en
 title: 'jQuery checkboxes: checked, default checked, and disabled'
 desc: 'Notes on live form state and styled controls, starting from a OneNote snippet that disables a Layui checkbox with .prop().'

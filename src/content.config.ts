@@ -6,16 +6,24 @@ import { z } from 'astro/zod';
 // 3. 引入 glob 加载器
 import { glob } from 'astro/loaders'; 
 
+const noteFields = z.object({
+  title: z.string(),
+  desc: z.string(),
+  category: z.string(),
+  tech: z.array(z.string()),
+  lang: z.enum(['zh', 'en']).default('zh'),
+  draft: z.boolean().default(false),
+});
+
 const blogCollection = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
-  schema: z.object({
-    title: z.string(),
-    desc: z.string(),
-    pubDate: z.date(),
-    category: z.string(),
-    tech: z.array(z.string()),
-    lang: z.enum(['zh', 'en']).default('zh'),
-  }),
+  schema: z.union([
+    noteFields.extend({ pubDate: z.date(), retrospective: z.never().optional() }),
+    noteFields.extend({
+      retrospective: z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
+      pubDate: z.never().optional(),
+    }),
+  ]),
 });
 
 const projectsCollection = defineCollection({

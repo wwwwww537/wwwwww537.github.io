@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: zh
 title: 'Layui Layer 弹窗：先确定由哪一层页面负责'
 desc: '归纳 OneNote 中弹窗抖动和父页面弹窗的两个条目，梳理 iframe、滚动与焦点恢复。'

@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: en
 title: 'Layui tables: validate row shape at the API boundary'
 desc: 'An API-mapping example prompted by OneNote entries about reading table data and a LAY_TABLE_INDEX error.'

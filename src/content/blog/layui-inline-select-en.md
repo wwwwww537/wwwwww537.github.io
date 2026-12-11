@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: en
 title: 'Layui inline selects: save edits by row ID'
 desc: 'A follow-up to a OneNote entry on inline selects, covering cell templates, change events, and state after a redraw.'

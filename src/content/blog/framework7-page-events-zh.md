@@ -1,4 +1,5 @@
 ---
+draft: true
 lang: zh
 title: 'Framework7 页面事件：初始化一次，离开时清理'
 desc: '整理 Framework7 的事件注册和页面刷新笔记，用页面生命周期管理移动端界面里的事件监听。'
