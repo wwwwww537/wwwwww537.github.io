@@ -1,6 +1,7 @@
 ---
 lang: 'en'
 title: 'Industrial File Uploads: Chunking Large Files with Layui and C#'
+archived: true
 status: 'COMPLETED'
 category: 'Web Dev'
 desc: 'Workshop CAD drawings and logs can be huge. Standard HTTP POSTs fail easily. Learn to implement chunked uploads and merges.'

@@ -8,7 +8,7 @@
   "nav.blog": "Blog",
   "nav.projects": "Projects",
   "nav.awards": "Awards",
-  "nav.schedule": "Schedule",
+  "nav.updates": "Changelog",
   "nav.boardgames": "Boardgames",
   "nav.bookmarks": "Bookmarks",
   "nav.search": "Search system...",
@@ -26,6 +26,6 @@
   "awards.patents": "Authorized patents",
   "awards.certs": "Professional certificates",
 
-  "bookmarks.title": "EXTERNAL_NODES",
+  "bookmarks.title": "Bookmarks",
   "bookmarks.search": "Search nodes"
 }

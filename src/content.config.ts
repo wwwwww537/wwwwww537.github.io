@@ -12,6 +12,7 @@ const blogCollection = defineCollection({
     title: z.string(),
     desc: z.string(),
     pubDate: z.date(),
+    archived: z.boolean().default(false),
     category: z.string(),
     tech: z.array(z.string()),
     lang: z.enum(['zh', 'en']).default('zh'),

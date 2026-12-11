@@ -1,6 +1,7 @@
 ---
 lang: 'en'
 title: 'C# High-Frequency IoT Logging: Ditching EF for SqlBulkCopy'
+archived: true
 status: 'ACTIVE'
 category: 'Backend'
 desc: 'When MES receives machine IoT telemetry, frequent single inserts choke the DB. Learn to optimize performance using SqlBulkCopy.'

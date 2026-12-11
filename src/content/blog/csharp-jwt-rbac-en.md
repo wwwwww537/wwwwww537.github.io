@@ -1,6 +1,7 @@
 ---
 lang: 'en'
 title: 'MES API Security: JWT + Custom Role Interceptors in .NET Core'
+archived: true
 status: 'ACTIVE'
 category: 'Backend'
 desc: 'Prevent unauthorized access! Sharing a custom attribute-based authorization interceptor scheme commonly used in ASP.NET Core Web APIs.'

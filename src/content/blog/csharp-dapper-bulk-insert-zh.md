@@ -1,6 +1,7 @@
 ---
 lang: 'zh'
 title: 'C# 高频 IoT 数据写入：抛弃 EF，拥抱 Dapper 批量插入'
+archived: true
 status: 'ACTIVE'
 category: '后端开发'
 desc: '在 MES 接收机床 IoT 报文时，频繁的单条 Insert 会拖垮数据库。看看如何用 Dapper 和 SqlBulkCopy 优化性能。'

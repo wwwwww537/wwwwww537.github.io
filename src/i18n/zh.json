@@ -8,7 +8,7 @@
   "nav.blog": "笔记",
   "nav.projects": "项目",
   "nav.awards": "荣誉",
-  "nav.schedule": "行程 & 活动",
+  "nav.updates": "更新日志",
   "nav.boardgames": "桌游墙",
   "nav.bookmarks": "导航站",
   "nav.search": "系统检索...",
@@ -26,6 +26,6 @@
   "awards.patents": "专利授权",
   "awards.certs": "专业证书",
 
-  "bookmarks.title": "外部网络节点",
+  "bookmarks.title": "收藏链接",
   "bookmarks.search": "输入关键字搜索节点"
 }

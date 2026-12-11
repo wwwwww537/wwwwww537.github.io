@@ -1,6 +1,7 @@
 ---
 lang: 'en'
 title: 'Debugging Diary: Uncovering SQL Server Deadlocks caused by EF Core'
+archived: true
 status: 'ACTIVE'
 category: 'Backend'
 desc: 'Production suddenly crashes? Tracing how deadlocks occur in complex WMS transfer operations and solving them via NOLOCK isolation.'

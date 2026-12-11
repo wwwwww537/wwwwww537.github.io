@@ -7,8 +7,6 @@ desc: '一款基于 ScribblePrompt 的交互式医学图像分割工具，支持
 tech: ['Python', 'Gradio 5.20.0', 'PyTorch', 'SAM', 'UNet']
 ---
 
-# EMIAS: 增强型医学图像分析系统
-
 > 🔗 **[点击此处查看本项目相关专利详情](/zh/awards)**
 
 ## 🎥 演示视频

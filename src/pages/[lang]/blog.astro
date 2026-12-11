@@ -9,17 +9,17 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang === 'en' ? 'en' : 'zh';
 const isZh = lang === 'zh';
-const posts = await getCollection('blog', ({ data }) => data.lang === lang);
+const posts = await getCollection('blog', ({ data }) => data.lang === lang && !data.archived);
 const sorted = posts.sort((a, b) => +b.data.pubDate - +a.data.pubDate);
 const categories = [...new Set(sorted.map(({ data }) => data.category))];
-const title = isZh ? '全部笔记' : 'All notes';
+const title = isZh ? '工程笔记' : 'Engineering notes';
 ---
 
 <Layout title={title} lang={lang}>
   <section class="notes-page">
     <header>
       <h1>{title}</h1>
-      <p>{isZh ? '记录开发中的调试过程、实现思路和研究。' : 'Debugging stories, implementation details, and research.'}</p>
+      <p>{isZh ? '记录框架使用、界面实现、排查过程和研究。' : 'Framework notes, UI implementation, debugging, and research.'}</p>
     </header>
     <div class="notes-tools" hidden data-note-tools>
       <label>

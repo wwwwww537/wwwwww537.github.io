@@ -1,6 +1,7 @@
 ---
 lang: 'zh'
 title: '实战：使用 C# NPOI 动态生成带数据校验的下拉框 Excel 模板'
+archived: true
 status: 'COMPLETED'
 category: '后端开发'
 desc: '在 MES 系统中批量导入数据是常见需求。本文分享如何使用 NPOI 动态生成带有隐藏 Sheet 和数据有效性（Data Validation）的 Excel 模板。'

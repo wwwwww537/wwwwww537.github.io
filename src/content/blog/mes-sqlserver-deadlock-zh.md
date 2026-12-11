@@ -1,6 +1,7 @@
 ---
 lang: 'zh'
 title: '排错日记：记一次由于 EF Core 隐式事务导致的 SQL Server 死锁排查'
+archived: true
 status: 'ACTIVE'
 category: '后端开发'
 desc: '生产环境突然崩溃？抽丝剥茧还原在复杂的 WMS 调拨业务中，死锁是如何产生的，以及通过 NOLOCK 隔离级别解决问题。'

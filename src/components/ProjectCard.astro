@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project: { id, data } } = Astro.props;
+---
+
+<a class="portfolio-project" href={`/${data.lang}/projects/${id}/`}>
+  <div class="project-category">{data.category}<span aria-hidden="true">↗</span></div>
+  <h3>{data.title}</h3>
+  <p>{data.desc}</p>
+  <ul aria-label={data.lang === 'zh' ? '技术栈' : 'Stack'}>
+    {data.tech.map(tag => <li>{tag}</li>)}
+  </ul>
+</a>
+
+<style>
+.portfolio-project {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  min-width: 0;
+  padding: 1.15rem;
+  border: 1px solid var(--border-color);
+  border-radius: .6rem;
+  background: var(--surface-color);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+@media (hover: hover) {
+  .portfolio-project:hover { transform: translateY(-2px); border-color: var(--accent-color); box-shadow: 0 6px 18px var(--accent-glow); }
+}
+.project-category { display: flex; justify-content: space-between; gap: .5rem; color: var(--accent-color); font: 650 .75rem var(--font-mono); }
+.portfolio-project h3 { font-weight: 740; overflow-wrap: anywhere; }
+.portfolio-project h3 { font-size: 1.15rem; line-height: 1.35; }
+.portfolio-project p { color: var(--text-secondary); font-size: .86rem; }
+.portfolio-project ul { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding-top: .38rem; }
+.portfolio-project li { font: .68rem var(--font-mono); color: var(--accent-color); padding: .16rem .36rem; background: var(--accent-soft); border-radius: .22rem; }
+</style>

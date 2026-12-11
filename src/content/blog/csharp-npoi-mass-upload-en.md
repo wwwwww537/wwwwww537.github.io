@@ -1,6 +1,7 @@
 ---
 lang: 'en'
 title: 'Generating Excel Templates with Dynamic Dropdowns using C# NPOI'
+archived: true
 status: 'COMPLETED'
 category: 'Backend'
 desc: 'Mass uploading materials is common in MES. Learn how to generate Excel templates with hidden sheets and data validation using NPOI.'

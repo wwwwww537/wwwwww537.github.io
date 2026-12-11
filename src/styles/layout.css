@@ -14,7 +14,7 @@ body { display: flex; flex-direction: column; }
 .wordmark img { border-radius: 7px; border: 1px solid var(--border-color); }
 .wordmark-dot { color: var(--accent-color); }
 .nav-links { gap: clamp(.75rem, 2.1vw, 1.85rem); font-size: .875rem; font-weight: 650; }
-.nav-links a, .nav-more summary { color: var(--text-secondary); white-space: nowrap; }
+.nav-links a, .nav-more summary { color: var(--text-secondary); white-space: nowrap; transition: color .15s ease; }
 .nav-links a:hover, .nav-links [aria-current], .nav-more summary:hover, .nav-more summary.active { color: var(--accent-color); }
 .nav-more { position: relative; }
 .nav-more summary { list-style: none; cursor: pointer; }

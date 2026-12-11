@@ -1,6 +1,7 @@
 ---
 lang: 'zh'
 title: 'Layui Tree 魔改：百万级 BOM 树形结构的异步懒加载'
+archived: true
 status: 'ACTIVE'
 category: 'Web开发'
 desc: '在制造业中 BOM 层级极深。分享如何利用 Layui 的 Tree 组件配合 C# 后端实现懒加载，避免页面卡死。'

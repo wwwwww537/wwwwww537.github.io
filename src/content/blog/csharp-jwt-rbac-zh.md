@@ -1,6 +1,7 @@
 ---
 lang: 'zh'
 title: 'MES 接口安全：.NET Core 中的 JWT + 自定义角色权限拦截器'
+archived: true
 status: 'ACTIVE'
 category: '后端开发'
 desc: '禁止越权访问！分享一套我在 ASP.NET Core Web API 中常用的基于特性的鉴权拦截方案，精准到按钮级别。'

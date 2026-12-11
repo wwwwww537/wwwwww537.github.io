@@ -23,11 +23,12 @@ const availableStatuses = [...new Set(games.map(game => normalizeStatus(game.sta
 const thumbs = new Set(Object.keys(import.meta.glob('/public/images/boardgames/thumbs/*.webp')).map(path => path.replace('/public', '')));
 ---
 
-<Layout title={title} lang={lang}>
+<Layout title={title} lang={lang} showMascot>
   <section class="shelf-page">
     <header class="shelf-heading">
+      <div class="shelf-dice" aria-hidden="true"><span>⚄</span><span>⚂</span></div>
       <h1>{title}</h1>
-      <p>{isZh ? '我的桌游收藏。可以按名字或类型找一款游戏，再展开查看人数、时长和复杂度。'
+      <p>{isZh ? '按名称或类型寻找桌游，展开查看人数、时长和复杂度。'
         : 'My board game collection. Find a game by name or genre, then open it for players, play time, and weight.'}</p>
     </header>
 
@@ -55,7 +56,7 @@ const thumbs = new Set(Object.keys(import.meta.glob('/public/images/boardgames/t
         const optimized = thumbs.has(thumb);
         return (
           <details class="game-card" data-game-card data-status={status}
-            data-words={[game.name, ...game.tags, game.desc].join(' ')}>
+            style={`--cover-color: ${game.color}`} data-words={[game.name, ...game.tags, game.desc].join(' ')}>
             <summary>
               <div class="game-cover">
                 <img src={optimized ? thumb : game.cover} alt="" width="300" height="300" loading="lazy" decoding="async" />
@@ -100,12 +101,20 @@ const thumbs = new Set(Object.keys(import.meta.glob('/public/images/boardgames/t
     function showMatches(focusAt?: number) {
       if (!query || !count || !more) return;
       const terms = query.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+      const animateNew = focusAt !== undefined && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let matches = 0;
       for (const { card, text } of cards) {
         const match = (!status?.value || card.dataset.status === status.value) && terms.every(term => text.includes(term));
         if (match) matches++;
         card.hidden = !match || matches > limit;
-        if (!card.hidden && matches === focusAt) card.querySelector('summary')?.focus();
+        if (card.hidden || focusAt === undefined) continue;
+        if (matches === focusAt) card.querySelector('summary')?.focus();
+        if (animateNew && matches >= focusAt) {
+          card.animate(
+            [{ opacity: .55, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }],
+            { duration: 170, easing: 'ease-out', delay: Math.min(matches - focusAt, 4) * 15 },
+          );
+        }
       }
       count.textContent = matches ? `${matches} ${matches === 1 ? count.dataset.one : count.dataset.unit}` : count.dataset.empty ?? '';
       more.hidden = matches <= limit;

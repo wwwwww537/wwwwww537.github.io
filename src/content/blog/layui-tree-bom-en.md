@@ -1,6 +1,7 @@
 ---
 lang: 'en'
 title: 'Hacking Layui Tree: Asynchronous Loading for Million-Node BOMs'
+archived: true
 status: 'ACTIVE'
 category: 'Web Dev'
 desc: 'Bills of Materials (BOM) go deep. Learn to use Layui Tree with a C# backend to implement lazy loading and prevent browser crashes.'

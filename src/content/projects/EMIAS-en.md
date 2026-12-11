@@ -7,8 +7,6 @@ desc: 'An interactive segmentation tool based on ScribblePrompt that enables use
 tech: ['Python', 'Gradio 5.20.0', 'PyTorch', 'SAM', 'UNet']
 ---
 
-# EMIAS: Enhanced Medical Image Analysis System
-
 > 🔗 **[Click here to view the associated Patent](/en/awards)**
 
 ## 🎥 Demonstration Video

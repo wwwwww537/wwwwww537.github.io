@@ -1,6 +1,7 @@
 ---
 lang: 'zh'
 title: '工业级图纸上传：Layui 配合 C# 实现超大文件分片上传'
+archived: true
 status: 'COMPLETED'
 category: 'Web开发'
 desc: '车间的 CAD 图纸和机床日志动辄几百兆。标准的 HTTP POST 上传容易超时崩溃。教你用 Layui 和 C# 实现分片上传与合并。'
