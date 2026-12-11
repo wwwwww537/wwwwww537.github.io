@@ -9,15 +9,6 @@
   color: var(--text-secondary);
 }
 
-.grep-search-box input {
-  min-width: 0;
-  padding: .6rem .75rem;
-  border: 1px solid var(--border-color);
-  border-radius: .45rem;
-  background: var(--surface-color);
-  color: var(--text-primary);
-}
-
 /* 分类标题区 */
 .bookmark-category-header {
   border-bottom: 3px dashed var(--text-primary);
@@ -88,3 +79,5 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+html[data-theme='light'] .bookmark-card { box-shadow: var(--depth-raised); border-width: 1px; border-color: var(--border-color); border-radius: .65rem; }
+html[data-theme='light'] .bookmark-card:hover { border-color: var(--accent-color); }

@@ -369,3 +369,28 @@ html[data-theme='dark'] .home-sky { opacity: .82; }
   .home-photo { border-radius: .31rem; }
   .home-sky { inset: -1.8rem 0 2rem 10%; }
 }
+
+html[data-theme='light'] .home-index { gap: clamp(1.2rem, 4vw, 3rem); }
+
+html[data-theme='light'] .home-journal,
+html[data-theme='light'] .home-side > section {
+  padding: clamp(.9rem, 2.7vw, 1.55rem);
+  border: 1px solid var(--border-color);
+  border-radius: .8rem;
+}
+
+html[data-theme='light'] .home-journal {
+  background: var(--surface-color);
+  box-shadow: var(--depth-raised);
+}
+
+html[data-theme='light'] .home-side {
+  gap: 1.15rem;
+  padding: 0;
+  border-top: 0;
+}
+
+html[data-theme='light'] .home-side > section {
+  background: var(--control-fill);
+  box-shadow: var(--depth-inset);
+}

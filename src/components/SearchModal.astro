@@ -42,6 +42,10 @@ const isZh = lang === 'zh';
   header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
   h2 { font-size: 1.15rem; font-weight: 750; }
   button { width: 36px; height: 36px; font-size: 1.4rem; cursor: pointer; border: 1px solid var(--border-color); border-radius: .4rem; }
+  dialog :global(.pagefind-ui__search-input) {
+    --pagefind-ui-background: var(--control-fill);
+    box-shadow: var(--depth-inset);
+  }
   #search-status { color: var(--text-secondary); margin-block: .7rem; }
 </style>
 

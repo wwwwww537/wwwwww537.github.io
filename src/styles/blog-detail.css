@@ -30,3 +30,8 @@
 .reading-content table { display: block; max-width: 100%; overflow-x: auto; }
 .reading-content :is(th, td) { padding: .4rem .7rem; border: 1px solid var(--border-color); }
 .reading-tags a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+html[data-theme='light'] .reading-outline {
+  background: var(--control-fill);
+  box-shadow: var(--depth-inset);
+}

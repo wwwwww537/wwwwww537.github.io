@@ -25,7 +25,7 @@ const categories = bookmarksData[currentLang];
 
     <label class="grep-search-box">
       <span>{currentLang === 'zh' ? '搜索收藏链接' : 'Find a bookmark'}</span>
-      <input type="search" id="nodeSearch" placeholder={t('bookmarks.search')} autocomplete="off" />
+      <input class="control-input" type="search" id="nodeSearch" placeholder={t('bookmarks.search')} autocomplete="off" />
     </label>
 
     <div id="bookmarks-container">

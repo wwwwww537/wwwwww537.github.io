@@ -71,3 +71,5 @@ html[data-theme='dark'] .award-tag {
     0% { transform: scale(0.95); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
   }
+html[data-theme='light'] .award-card { box-shadow: var(--depth-raised); border-width: 1px; border-color: var(--border-color); border-radius: .65rem; }
+html[data-theme='light'] .award-card:hover { border-color: var(--accent-color); }

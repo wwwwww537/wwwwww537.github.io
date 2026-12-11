@@ -2,16 +2,7 @@
 .notes-page h1 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); font-weight: 850; letter-spacing: -.05em; line-height: 1.2; }
 .notes-page header p { color: var(--text-secondary); margin-top: .75rem; }
 .notes-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .85rem; margin-top: 2rem; }
-.notes-tools label { display: grid; gap: .3rem; color: var(--text-secondary); font-size: .82rem; }
-.notes-tools input, .notes-tools select {
-  min-width: 0;
-  min-height: 42px;
-  border: 1px solid var(--border-color);
-  border-radius: .45rem;
-  background: var(--surface-color);
-  color: var(--text-primary);
-  padding: .45rem .7rem;
-}
+.notes-tools label { display: grid; min-width: 0; gap: .35rem; color: var(--text-secondary); font-size: .82rem; }
 .note-count { color: var(--text-secondary); font-size: .82rem; margin-block: 1.1rem .6rem; }
 .note-row { border-top: 1px solid var(--border-color); padding-block: 1.25rem; }
 .note-row:last-child { border-bottom: 1px solid var(--border-color); }
@@ -44,3 +35,21 @@
   .notes-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .notes-tools label:first-child { grid-column: 1 / -1; }
 }
+
+html[data-theme='light'] .notes-tools {
+  padding: clamp(.8rem, 2.3vw, 1.25rem);
+  border: 1px solid var(--border-color);
+  border-radius: .85rem;
+  background: var(--surface-color);
+  box-shadow: var(--depth-raised);
+}
+
+html[data-theme='light'] .notes-list {
+  padding-inline: clamp(.9rem, 3vw, 1.65rem);
+  border: 1px solid var(--border-color);
+  border-radius: .85rem;
+  background: var(--surface-color);
+  box-shadow: var(--depth-raised);
+}
+html[data-theme='light'] .note-row:first-child { border-top: 0; }
+html[data-theme='light'] .note-row:last-child { border-bottom: 0; }

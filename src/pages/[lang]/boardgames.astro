@@ -35,12 +35,12 @@ const thumbs = new Set(Object.keys(import.meta.glob('/public/images/boardgames/t
     <div class="shelf-tools" data-shelf-tools hidden>
       <label>
         <span>{labels.query}</span>
-        <input type="search" data-game-query placeholder={labels.placeholder} />
+        <input class="control-input" type="search" data-game-query placeholder={labels.placeholder} />
       </label>
       {availableStatuses.length > 1 && (
         <label>
           <span id="game-status-label">{labels.status}</span>
-          <select aria-labelledby="game-status-label" data-game-status>
+          <select class="control-select" aria-labelledby="game-status-label" data-game-status>
             <option value="">{labels.all}</option>
             {availableStatuses.map(status => <option value={status}>{statuses[status] ?? status}</option>)}
           </select>
